@@ -3,7 +3,7 @@ import { addDays, CustomDays, describeDay, Holiday, RestDays, Specials, toKey, u
 import { EditPage } from "./edit"
 import { updateReminders } from "./reminders"
 import { loadCustomDays, loadSettings, loadSpecials, removeCustomDays, savedSpecials, saveSettings, Settings } from "./store"
-import { answer, answerLabel, countdown, formatFull, formatMonths, formatRange, holidayName, outlook, reason, t } from "./text"
+import { answer, answerLabel, countdown, formatDates, formatMonths, formatRange, holidayName, outlook, reason, t } from "./text"
 import { calendarEnd, calendarStart, dayColor, focusDate, MAKEUP_COLOR, OFF_COLOR, WeeksCalendar } from "./views"
 import { YearPage } from "./year"
 
@@ -195,7 +195,12 @@ function HolidayRow({ holiday, today }: { holiday: Holiday; today: string }) {
         </Text>
         {holiday.makeup.length ? (
           <Text font="subheadline" foregroundStyle={MAKEUP_COLOR}>
-            {t.makeupOn(holiday.makeup.map(formatFull).join(t.separator))}
+            {t.makeupOn(formatDates(holiday.makeup))}
+          </Text>
+        ) : null}
+        {holiday.duty.length ? (
+          <Text font="subheadline" foregroundStyle={MAKEUP_COLOR}>
+            {t.dutyOn(formatDates(holiday.duty))}
           </Text>
         ) : null}
       </VStack>

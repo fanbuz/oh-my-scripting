@@ -1,5 +1,5 @@
 import { Device } from "scripting"
-import { addDays, Day, daysBetween, Holiday, nextBreak, Pattern, Specials, toDate } from "./days"
+import { addDays, Day, daysBetween, Holiday, nextBreak, Pattern, Specials, toDate, toRanges } from "./days"
 
 const isChinese = Device.systemLanguageCode === "zh"
 const locale = isChinese ? "zh-CN" : "en-US"
@@ -38,8 +38,8 @@ const zh = {
   rest: "平时休息",
   restOptions: { double: "双休", single: "单休（周日）", alternate: "大小周" },
   thisSaturday: "本周六",
-  remind: "补班提醒",
-  remindNote: "补班前一晚 8 点提醒您，记得定闹钟。",
+  remind: "补班和值班提醒",
+  remindNote: "补班或值班前一晚 8 点提醒您，记得定闹钟。",
   remindFailed: "无法开启提醒，请在系统设置中允许 Scripting 发送通知。",
   remindTitle: "明天要上班",
   remindBody: (date: string, name: string) => `${date}是${name}调休补班，记得定闹钟。`,
@@ -48,13 +48,16 @@ const zh = {
   year: "全年日历",
   yearNote: "点任意一天，可以改成休息或上班。",
   customDays: "自定义日期",
-  customNote: "公司放假、年假或加班都可以加进来，优先于官方安排。",
+  customNote: "公司放假、年假、加班或节假日值班都可以加进来，优先于官方安排。",
+  holidayDuty: (name: string) => `${name}值班`,
+  dutyOn: (dates: string) => `值班：${dates}`,
   addDays: "添加日期",
   editDays: "编辑日期",
   customOff: "自定义休息",
   customWork: "自定义上班",
   name: "名称",
-  namePrompt: "例如：公司放假（可不填）",
+  offPrompt: "例如：公司放假（可不填）",
+  workPrompt: "例如：值班（可不填）",
   start: "开始",
   end: "结束",
   save: "保存",
@@ -97,8 +100,8 @@ const en: typeof zh = {
   rest: "Days off",
   restOptions: { double: "Sat and Sun", single: "Sunday only", alternate: "Every other Saturday" },
   thisSaturday: "This Saturday",
-  remind: "Make-up day reminder",
-  remindNote: "Get a reminder at 8 PM the evening before a make-up workday.",
+  remind: "Workday reminders",
+  remindNote: "Get a reminder at 8 PM the evening before a make-up day or holiday duty.",
   remindFailed: "Couldn't turn on reminders. Allow notifications for Scripting in Settings.",
   remindTitle: "You Work Tomorrow",
   remindBody: (date, name) => `${date} is a make-up day for ${name}. Remember to set an alarm.`,
@@ -107,13 +110,16 @@ const en: typeof zh = {
   year: "Full Year",
   yearNote: "Tap any day to change it to a day off or a workday.",
   customDays: "Custom Days",
-  customNote: "Add company holidays, leave or extra workdays. They replace the official schedule.",
+  customNote: "Add company holidays, leave, extra workdays or holiday duty. They replace the official schedule.",
+  holidayDuty: (name) => `On duty, ${name}`,
+  dutyOn: (dates) => `On duty: ${dates}`,
   addDays: "Add Days",
   editDays: "Edit Days",
   customOff: "Custom day off",
   customWork: "Custom workday",
   name: "Name",
-  namePrompt: "Company holiday (optional)",
+  offPrompt: "Company holiday (optional)",
+  workPrompt: "On duty (optional)",
   start: "Start",
   end: "End",
   save: "Save",
@@ -146,6 +152,8 @@ export function formatRange({ start, end }: { start: string; end: string }): str
   return `${formatDate(start)}–${sameMonth ? `${toDate(end).getDate()}${isChinese ? "日" : ""}` : formatDate(end)}`
 }
 
+export const formatDates = (dates: string[]) => toRanges(dates).map(formatRange).join(t.separator)
+
 export function relativeDay(date: string, today: string): string {
   return date === today ? t.today : date === addDays(today, 1) ? t.tomorrow : formatDate(date)
 }
@@ -167,7 +175,8 @@ export function formatMonths(start: string, end: string): string {
   return start.slice(0, 7) === end.slice(0, 7) ? formatMonth(start) : `${formatMonth(start)}–${formatMonth(end)}`
 }
 
-export function reason({ kind, off, name, custom }: Day): string {
+export function reason({ kind, off, name, custom, onDuty }: Day): string {
+  if (onDuty && !name) return t.holidayDuty(holidayName(onDuty))
   if (custom) return name || (off ? t.customOff : t.customWork)
   if (kind === "holiday") return t.holiday(holidayName(name!))
   if (kind === "makeup") return t.makeup(holidayName(name!))

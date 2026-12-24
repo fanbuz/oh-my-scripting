@@ -11,8 +11,10 @@ export async function updateReminders(settings: Settings, specials: Specials): P
   if (!settings.remind) return true
 
   const upcoming = Object.keys(specials).filter((date) => {
+    const { off, onDuty } = specials[date]
     // People who work that day anyway don't need a reminder.
-    return !specials[date].off && describeDay(date, {}, settings).off && reminderTime(date).getTime() > Date.now()
+    const isUnusual = Boolean(onDuty) || describeDay(date, {}, settings).off
+    return !off && isUnusual && reminderTime(date).getTime() > Date.now()
   })
   for (const date of upcoming) {
     const time = reminderTime(date)

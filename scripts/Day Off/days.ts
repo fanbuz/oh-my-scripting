@@ -1,5 +1,6 @@
 // Dates are plain "yyyy-mm-dd" strings, so time zones and daylight saving never shift a day.
-export type Special = { off: boolean; name: string; custom?: boolean }
+// `onDuty` is the official holiday that a custom workday falls on.
+export type Special = { off: boolean; name: string; custom?: boolean; onDuty?: string }
 // Days that differ from the usual week, by date.
 export type Specials = Record<string, Special>
 
@@ -11,7 +12,7 @@ export type Pattern = { rest: RestDays; workSaturday?: string }
 export type CustomDays = { id: string; start: string; end: string; off: boolean; name: string }
 
 export type DayKind = "work" | "weekend" | "holiday" | "makeup"
-export type Day = { date: string; kind: DayKind; off: boolean; name?: string; custom?: boolean }
+export type Day = { date: string; kind: DayKind; off: boolean; name?: string; custom?: boolean; onDuty?: string }
 
 export type Holiday = {
   name: string
@@ -20,6 +21,8 @@ export type Holiday = {
   end: string
   length: number
   makeup: string[]
+  // Days of this holiday the user works.
+  duty: string[]
 }
 
 const DAY = 24 * 60 * 60 * 1000
@@ -66,7 +69,8 @@ export function withCustomDays(specials: Specials, customDays: CustomDays[]): Sp
   for (const { start, end, off, name } of customDays) {
     for (let date = start; date <= end; date = addDays(date, 1)) {
       // Keep the official name when both agree, such as Spring Festival inside a longer company holiday.
-      merged[date] = specials[date]?.off === off ? specials[date] : { off, name, custom: true }
+      const official = specials[date]
+      merged[date] = official?.off === off ? official : { off, name, custom: true, ...(official?.off && { onDuty: official.name }) }
     }
   }
   return merged
@@ -97,15 +101,33 @@ export function upcomingHolidays(date: string, specials: Specials, pattern: Patt
     // The official name wins when a custom holiday touches an official one.
     const included = dates.filter((date) => date >= start && date <= end).map((date) => specials[date])
     const { name } = included.find((special) => !special.custom) ?? included[0]
-    holidays.push({ name, start, end, length: daysBetween(start, end) + 1, makeup: [] })
+    holidays.push({ name, start, end, length: daysBetween(start, end) + 1, makeup: [], duty: [] })
   }
   for (const day of dates) {
-    if (specials[day].off || specials[day].custom) continue
-    // A make-up day belongs to the closest holiday with the same name.
-    const [match] = holidays.filter((holiday) => holiday.name === specials[day].name).sort((a, b) => Math.abs(daysBetween(day, a.start)) - Math.abs(daysBetween(day, b.start)))
-    match?.makeup.push(day)
+    const { off, custom, onDuty } = specials[day]
+    if (off || (custom && !onDuty)) continue
+    const name = onDuty ?? specials[day].name
+    const distance = (holiday: Holiday) => Math.abs(daysBetween(day, holiday.start))
+    const nearby = holidays.filter((holiday) => holiday.name === name && distance(holiday) < 60).sort((a, b) => distance(a) - distance(b))
+    if (onDuty) {
+      // Duty can split a holiday in two. Listing it with the part before keeps consecutive days together.
+      const before = nearby.filter((holiday) => holiday.start < day)
+      ;(before[0] ?? nearby[0])?.duty.push(day)
+    } else {
+      nearby[0]?.makeup.push(day)
+    }
   }
   return holidays.filter((holiday) => holiday.end >= date)
+}
+
+export function toRanges(dates: string[]): { start: string; end: string }[] {
+  const ranges: { start: string; end: string }[] = []
+  for (const date of [...dates].sort()) {
+    const last = ranges[ranges.length - 1]
+    if (last && addDays(last.end, 1) === date) last.end = date
+    else ranges.push({ start: date, end: date })
+  }
+  return ranges
 }
 
 // Reads the "休" and "班" days from Apple's holiday calendar.

@@ -43,7 +43,7 @@ export function EditPage({ days }: { days: Omit<CustomDays, "id"> & { id?: strin
           </Picker>
           <DatePicker title={t.start} value={toDate(start).getTime()} displayedComponents={["date"]} onChanged={(time) => changeStart(toKey(new Date(time)))} />
           <DatePicker title={t.end} value={toDate(end).getTime()} startDate={toDate(start).getTime()} displayedComponents={["date"]} onChanged={(time) => setEnd(toKey(new Date(time)))} />
-          <TextField title={t.name} prompt={t.namePrompt} value={name} onChanged={setName} />
+          <TextField title={t.name} prompt={off ? t.offPrompt : t.workPrompt} value={name} onChanged={setName} />
         </Section>
         {days.id ? (
           <Section>
