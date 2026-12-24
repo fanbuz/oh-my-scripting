@@ -10,8 +10,8 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 
 | Script&nbsp;·&nbsp;脚本 | Install&nbsp;·&nbsp;安装 | Plan&nbsp;·&nbsp;使用条件 | Version&nbsp;·&nbsp;版本 | Updated&nbsp;·&nbsp;更新日期 |
 | :-- | :-: | :-: | :-: | :-: |
-| [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.0 | 2026&#8209;12&#8209;24 |
-| [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.0 | 2026&#8209;12&#8209;24 |
+| [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.1 | 2026&#8209;12&#8209;24 |
+| [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;24 |
 
 **Free** scripts work in the free version of Scripting. **PRO** scripts need Scripting PRO.<br>标为**免费**的脚本用 Scripting 免费版即可使用，标为 **PRO** 的需要 Scripting PRO。
 
