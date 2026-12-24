@@ -1,9 +1,9 @@
 import { Button, ContentUnavailableView, HStack, List, Navigation, NavigationLink, NavigationStack, Picker, ProgressView, Script, Section, Spacer, Text, Toggle, useEffect, useState, VStack, Widget } from "scripting"
-import { addDays, CustomDays, describeDay, Holiday, RestDays, Specials, toKey, upcomingHolidays, weekday, withCustomDays } from "./days"
-import { EditPage } from "./edit"
+import { AddRangePage } from "./add"
+import { addDays, clearDays, CustomDays, CustomGroup, describeDay, groupCustomDays, Holiday, RestDays, Specials, toKey, upcomingHolidays, weekday, withCustomDays } from "./days"
 import { updateReminders } from "./reminders"
-import { loadCustomDays, loadSettings, loadSpecials, removeCustomDays, savedSpecials, saveSettings, Settings } from "./store"
-import { answer, answerLabel, countdown, formatDates, formatMonths, formatRange, holidayName, outlook, reason, t } from "./text"
+import { loadCustomDays, loadSettings, loadSpecials, saveCustomDays, savedSpecials, saveSettings, Settings } from "./store"
+import { answer, answerLabel, countdown, formatDates, formatLength, formatMonths, formatRange, groupName, holidayName, outlook, reason, t } from "./text"
 import { calendarEnd, calendarStart, dayColor, focusDate, MAKEUP_COLOR, OFF_COLOR, WeeksCalendar } from "./views"
 import { YearPage } from "./year"
 
@@ -41,20 +41,21 @@ function App() {
     Dialog.alert({ message: t.remindFailed })
   }
 
-  function changeCustomDays(next: CustomDays[]) {
+  function changeCustomDays(next: CustomDays) {
     setCustomDays(next)
     Widget.reloadAll()
     if (official) updateReminders(settings, withCustomDays(official, next))
   }
 
-  async function edit(days: Omit<CustomDays, "id"> & { id?: string }) {
-    await Navigation.present(<EditPage days={days} />)
+  async function addRange() {
+    await Navigation.present(<AddRangePage today={toKey(new Date())} />)
     changeCustomDays(loadCustomDays())
   }
 
-  function remove(id: string) {
-    removeCustomDays(id)
-    changeCustomDays(loadCustomDays())
+  function remove(dates: string[]) {
+    const next = clearDays(customDays, dates)
+    saveCustomDays(next)
+    changeCustomDays(next)
   }
 
   const overlay = official ? undefined : failed ? (
@@ -78,7 +79,7 @@ function App() {
         overlay={overlay}
         toolbar={{ cancellationAction: <Button title={t.close} systemImage="xmark" action={() => dismiss()} /> }}
       >
-        {official ? sections({ official, customDays, settings, onSettings: update, onCustomDays: changeCustomDays, onEdit: edit, onRemove: remove }) : null}
+        {official ? sections({ official, customDays, settings, onSettings: update, onCustomDays: changeCustomDays, onAddRange: addRange, onRemove: remove }) : null}
       </List>
     </NavigationStack>
   )
@@ -86,16 +87,16 @@ function App() {
 
 type SectionsProps = {
   official: Specials
-  customDays: CustomDays[]
+  customDays: CustomDays
   settings: Settings
   onSettings: (settings: Settings) => void
-  onCustomDays: (customDays: CustomDays[]) => void
-  onEdit: (days: Omit<CustomDays, "id"> & { id?: string }) => void
-  onRemove: (id: string) => void
+  onCustomDays: (customDays: CustomDays) => void
+  onAddRange: () => void
+  onRemove: (dates: string[]) => void
 }
 
 // A plain function rather than a component, so the list sees the sections directly.
-function sections({ official, customDays, settings, onSettings, onCustomDays, onEdit, onRemove }: SectionsProps) {
+function sections({ official, customDays, settings, onSettings, onCustomDays, onAddRange, onRemove }: SectionsProps) {
   const specials = withCustomDays(official, customDays)
   const now = new Date()
   const today = toKey(now)
@@ -103,6 +104,7 @@ function sections({ official, customDays, settings, onSettings, onCustomDays, on
   const holidays = upcomingHolidays(today, specials, settings)
   const saturday = addDays(today, 6 - weekday(today))
   const worksSaturday = !describeDay(saturday, {}, settings).off
+  const yearPage = <YearPage official={official} pattern={settings} onChange={onCustomDays} />
 
   return (
     <>
@@ -118,7 +120,7 @@ function sections({ official, customDays, settings, onSettings, onCustomDays, on
 
       <Section header={<Text>{t.nextWeeks(formatMonths(calendarStart(today), calendarEnd(today)))}</Text>}>
         <WeeksCalendar today={today} specials={specials} pattern={settings} cellHeight={40} />
-        <NavigationLink title={t.year} destination={<YearPage official={official} pattern={settings} onChange={onCustomDays} />} />
+        <NavigationLink title={t.year} destination={yearPage} />
       </Section>
 
       <Section header={<Text>{t.holidays}</Text>} footer={<Text>{holidays.length ? t.source : t.notPublished}</Text>}>
@@ -128,12 +130,11 @@ function sections({ official, customDays, settings, onSettings, onCustomDays, on
       </Section>
 
       <Section header={<Text>{t.customDays}</Text>} footer={<Text>{t.customNote}</Text>}>
-        {[...customDays]
-          .sort((a, b) => (a.start < b.start ? -1 : 1))
-          .map((days) => (
-            <CustomDaysRow key={days.id} days={days} onEdit={() => onEdit(days)} onRemove={() => onRemove(days.id)} />
-          ))}
-        <Button title={t.addDays} action={() => onEdit({ start: today, end: today, off: true, name: "" })} />
+        {groupCustomDays(customDays, official, today).map((group) => (
+          <CustomGroupRow key={group.dates[0]} group={group} onRemove={() => onRemove(group.dates)} />
+        ))}
+        <NavigationLink title={t.pickDays} destination={yearPage} />
+        <Button title={t.addRange} action={onAddRange} />
       </Section>
 
       <Section header={<Text>{t.settings}</Text>} footer={<Text>{t.remindNote}</Text>}>
@@ -166,22 +167,25 @@ function sections({ official, customDays, settings, onSettings, onCustomDays, on
   )
 }
 
-function CustomDaysRow({ days, onEdit, onRemove }: { days: CustomDays; onEdit: () => void; onRemove: () => void }) {
+function CustomGroupRow({ group, onRemove }: { group: CustomGroup; onRemove: () => void }) {
   return (
-    <Button buttonStyle="plain" action={onEdit} trailingSwipeActions={{ actions: [<Button title={t.remove} role="destructive" action={onRemove} />] }}>
-      <HStack spacing={12} contentShape="rect" accessibilityElement="combine">
-        <VStack alignment="leading" spacing={2}>
-          <Text fontWeight="medium">{days.name || (days.off ? t.customOff : t.customWork)}</Text>
-          <Text font="subheadline" foregroundStyle="secondaryLabel">
-            {formatRange(days)}
-          </Text>
-        </VStack>
-        <Spacer />
-        <Text fontWeight="medium" foregroundStyle={days.off ? OFF_COLOR : MAKEUP_COLOR}>
-          {days.off ? t.off : t.work}
+    <HStack
+      spacing={12}
+      accessibilityElement="combine"
+      trailingSwipeActions={{ actions: [<Button title={t.remove} role="destructive" action={onRemove} />] }}
+      contextMenu={{ menuItems: <Button title={t.remove} systemImage="trash" role="destructive" action={onRemove} /> }}
+    >
+      <VStack alignment="leading" spacing={2}>
+        <Text fontWeight="medium">{groupName(group)}</Text>
+        <Text font="subheadline" foregroundStyle="secondaryLabel">
+          {formatDates(group.dates)}
         </Text>
-      </HStack>
-    </Button>
+      </VStack>
+      <Spacer />
+      <Text fontWeight="medium" foregroundStyle={group.off ? OFF_COLOR : MAKEUP_COLOR} layoutPriority={1}>
+        {group.off ? t.off : t.work}
+      </Text>
+    </HStack>
   )
 }
 
@@ -206,7 +210,7 @@ function HolidayRow({ holiday, today }: { holiday: Holiday; today: string }) {
       </VStack>
       <Spacer />
       <VStack alignment="trailing" spacing={2} layoutPriority={1}>
-        <Text fontWeight="medium">{holiday.length > 1 ? t.consecutive(holiday.length) : t.oneDay}</Text>
+        <Text fontWeight="medium">{formatLength(holiday)}</Text>
         <Text font="subheadline" foregroundStyle="secondaryLabel" monospacedDigit>
           {countdown(holiday, today)}
         </Text>

@@ -8,18 +8,21 @@ export type RestDays = "double" | "single" | "alternate"
 // `workSaturday` is any Saturday that is a workday, for people who work every other Saturday.
 export type Pattern = { rest: RestDays; workSaturday?: string }
 
-// Days set by the user, such as a company holiday. An empty name is allowed.
-export type CustomDays = { id: string; start: string; end: string; off: boolean; name: string }
+// Days set by the user, such as a company holiday or duty, by date. An empty name is allowed.
+export type CustomDays = Record<string, { off: boolean; name: string }>
+export type CustomGroup = { off: boolean; name: string; onDuty?: string; dates: string[] }
 
 export type DayKind = "work" | "weekend" | "holiday" | "makeup"
 export type Day = { date: string; kind: DayKind; off: boolean; name?: string; custom?: boolean; onDuty?: string }
 
 export type Holiday = {
   name: string
-  // First and last day off in a row, including weekends next to the holiday.
+  // First and last day off, including weekends next to the holiday.
   start: string
   end: string
+  // Number of days off, and whether duty days fall in between.
   length: number
+  isSplit: boolean
   makeup: string[]
   // Days of this holiday the user works.
   duty: string[]
@@ -63,17 +66,46 @@ function isUsualRestDay(date: string, { rest, workSaturday }: Pattern): boolean 
   return Math.abs(daysBetween(workSaturday, date) / 7) % 2 === 1
 }
 
-// Custom days replace the official ones. When they overlap, the one added last wins.
-export function withCustomDays(specials: Specials, customDays: CustomDays[]): Specials {
+// Custom days replace the official ones.
+export function withCustomDays(specials: Specials, customDays: CustomDays): Specials {
   const merged = { ...specials }
-  for (const { start, end, off, name } of customDays) {
-    for (let date = start; date <= end; date = addDays(date, 1)) {
-      // Keep the official name when both agree, such as Spring Festival inside a longer company holiday.
-      const official = specials[date]
-      merged[date] = official?.off === off ? official : { off, name, custom: true, ...(official?.off && { onDuty: official.name }) }
-    }
+  for (const [date, { off, name }] of Object.entries(customDays)) {
+    const official = specials[date]
+    // Keep the official name when both agree, such as Spring Festival inside a longer company holiday.
+    if (official?.off !== off) merged[date] = { off, name, custom: true, ...(official?.off && { onDuty: official.name }) }
   }
   return merged
+}
+
+// Switches a day between work and off. A day that was already changed goes back to normal.
+export function toggleDay(customDays: CustomDays, { date, off }: Day): CustomDays {
+  const { [date]: changed, ...others } = customDays
+  return changed ? others : { ...customDays, [date]: { off: !off, name: "" } }
+}
+
+export function setDays(customDays: CustomDays, start: string, end: string, value: { off: boolean; name: string }): CustomDays {
+  const next = { ...customDays }
+  for (let date = start; date <= end; date = addDays(date, 1)) next[date] = value
+  return next
+}
+
+export function clearDays(customDays: CustomDays, dates: string[]): CustomDays {
+  return Object.fromEntries(Object.entries(customDays).filter(([date]) => !dates.includes(date)))
+}
+
+// Custom days from `today` on, grouped by what they are.
+export function groupCustomDays(customDays: CustomDays, specials: Specials, today: string): CustomGroup[] {
+  const groups = new Map<string, CustomGroup>()
+  for (const date of Object.keys(customDays).sort()) {
+    if (date < today) continue
+    const { off, name } = customDays[date]
+    const onDuty = !off && !name && specials[date]?.off ? specials[date].name : undefined
+    const key = [off, name, onDuty].join("|")
+    const group = groups.get(key) ?? { off, name, onDuty, dates: [] }
+    group.dates.push(date)
+    groups.set(key, group)
+  }
+  return [...groups.values()]
 }
 
 // Workdays from `date` until the next day off, and how long that break is.
@@ -89,6 +121,10 @@ export function nextBreak(date: string, specials: Specials, pattern: Pattern) {
 // Official and custom holidays that haven't ended on `date`, in order.
 export function upcomingHolidays(date: string, specials: Specials, pattern: Pattern): Holiday[] {
   const isOff = (day: string) => describeDay(day, specials, pattern).off
+  const isOnlyDuty = (from: string, to: string, name: string) => {
+    for (let day = addDays(from, 1); day < to; day = addDays(day, 1)) if (specials[day]?.onDuty !== name) return false
+    return true
+  }
   const holidays: Holiday[] = []
   const dates = Object.keys(specials).sort()
   for (const day of dates) {
@@ -101,7 +137,14 @@ export function upcomingHolidays(date: string, specials: Specials, pattern: Patt
     // The official name wins when a custom holiday touches an official one.
     const included = dates.filter((date) => date >= start && date <= end).map((date) => specials[date])
     const { name } = included.find((special) => !special.custom) ?? included[0]
-    holidays.push({ name, start, end, length: daysBetween(start, end) + 1, makeup: [], duty: [] })
+    const length = daysBetween(start, end) + 1
+    if (last?.name === name && isOnlyDuty(last.end, start, name)) {
+      last.end = end
+      last.length += length
+      last.isSplit = true
+    } else {
+      holidays.push({ name, start, end, length, isSplit: false, makeup: [], duty: [] })
+    }
   }
   for (const day of dates) {
     const { off, custom, onDuty } = specials[day]
@@ -109,13 +152,7 @@ export function upcomingHolidays(date: string, specials: Specials, pattern: Patt
     const name = onDuty ?? specials[day].name
     const distance = (holiday: Holiday) => Math.abs(daysBetween(day, holiday.start))
     const nearby = holidays.filter((holiday) => holiday.name === name && distance(holiday) < 60).sort((a, b) => distance(a) - distance(b))
-    if (onDuty) {
-      // Duty can split a holiday in two. Listing it with the part before keeps consecutive days together.
-      const before = nearby.filter((holiday) => holiday.start < day)
-      ;(before[0] ?? nearby[0])?.duty.push(day)
-    } else {
-      nearby[0]?.makeup.push(day)
-    }
+    nearby[0]?.[onDuty ? "duty" : "makeup"].push(day)
   }
   return holidays.filter((holiday) => holiday.end >= date)
 }

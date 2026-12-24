@@ -1,15 +1,15 @@
 import { Button, DatePicker, List, Navigation, NavigationStack, Picker, Section, Text, TextField, useState } from "scripting"
-import { CustomDays, toDate, toKey } from "./days"
-import { removeCustomDays, saveCustomDays } from "./store"
+import { setDays, toDate, toKey } from "./days"
+import { loadCustomDays, saveCustomDays } from "./store"
 import { t } from "./text"
 
-// Adds days, or edits them when they have an ID.
-export function EditPage({ days }: { days: Omit<CustomDays, "id"> & { id?: string } }) {
+// Sets several days in a row at once, such as a company holiday.
+export function AddRangePage({ today }: { today: string }) {
   const dismiss = Navigation.useDismiss()
-  const [name, setName] = useState(days.name)
-  const [off, setOff] = useState(days.off)
-  const [start, setStart] = useState(days.start)
-  const [end, setEnd] = useState(days.end)
+  const [name, setName] = useState("")
+  const [off, setOff] = useState(true)
+  const [start, setStart] = useState(today)
+  const [end, setEnd] = useState(today)
 
   function changeStart(date: string) {
     setStart(date)
@@ -17,19 +17,14 @@ export function EditPage({ days }: { days: Omit<CustomDays, "id"> & { id?: strin
   }
 
   function save() {
-    saveCustomDays({ id: days.id ?? String(Date.now()), start, end, off, name: name.trim() })
-    dismiss()
-  }
-
-  function remove() {
-    removeCustomDays(days.id!)
+    saveCustomDays(setDays(loadCustomDays(), start, end, { off, name: name.trim() }))
     dismiss()
   }
 
   return (
     <NavigationStack>
       <List
-        navigationTitle={days.id ? t.editDays : t.addDays}
+        navigationTitle={t.addRange}
         navigationBarTitleDisplayMode="inline"
         toolbar={{
           cancellationAction: <Button title={t.cancel} action={() => dismiss()} />,
@@ -45,11 +40,6 @@ export function EditPage({ days }: { days: Omit<CustomDays, "id"> & { id?: strin
           <DatePicker title={t.end} value={toDate(end).getTime()} startDate={toDate(start).getTime()} displayedComponents={["date"]} onChanged={(time) => setEnd(toKey(new Date(time)))} />
           <TextField title={t.name} prompt={off ? t.offPrompt : t.workPrompt} value={name} onChanged={setName} />
         </Section>
-        {days.id ? (
-          <Section>
-            <Button title={t.remove} role="destructive" action={remove} />
-          </Section>
-        ) : null}
       </List>
     </NavigationStack>
   )

@@ -1,5 +1,5 @@
 import { Device } from "scripting"
-import { addDays, Day, daysBetween, Holiday, nextBreak, Pattern, Specials, toDate, toRanges } from "./days"
+import { addDays, CustomGroup, Day, daysBetween, Holiday, nextBreak, Pattern, Specials, toDate, toRanges } from "./days"
 
 const isChinese = Device.systemLanguageCode === "zh"
 const locale = isChinese ? "zh-CN" : "en-US"
@@ -26,9 +26,8 @@ const zh = {
   lastDayOff: "休息的最后一天",
   nextWeeks: (months: string) => `近四周 · ${months}`,
   holidays: "放假安排",
-  consecutive: (days: number) => `连休 ${days} 天`,
-  oneDay: "休 1 天",
-  shortLength: (days: number) => (days > 1 ? `连休 ${days} 天` : "休 1 天"),
+  consecutive: (days: number) => (days > 1 ? `连休 ${days} 天` : "休 1 天"),
+  inTotal: (days: number) => `共休 ${days} 天`,
   makeupOn: (dates: string) => `补班：${dates}`,
   daysLeft: (days: number) => `还有 ${days} 天`,
   now: "放假中",
@@ -46,13 +45,13 @@ const zh = {
   remindCustomBody: (date: string) => `${date}要上班，记得定闹钟。`,
   widgetEmpty: "打开脚本即可显示",
   year: "全年日历",
-  yearNote: "点任意一天，可以改成休息或上班。",
+  yearNote: "点一下切换上班和休息，再点一下恢复。",
   customDays: "自定义日期",
-  customNote: "公司放假、年假、加班或节假日值班都可以加进来，优先于官方安排。",
+  customNote: "值班、加班、年假或公司放假都可以设置，优先于官方安排。",
   holidayDuty: (name: string) => `${name}值班`,
   dutyOn: (dates: string) => `值班：${dates}`,
-  addDays: "添加日期",
-  editDays: "编辑日期",
+  pickDays: "在日历上点选",
+  addRange: "添加一段日期",
   customOff: "自定义休息",
   customWork: "自定义上班",
   name: "名称",
@@ -88,9 +87,8 @@ const en: typeof zh = {
   lastDayOff: "Last day off",
   nextWeeks: (months) => `Next Four Weeks · ${months}`,
   holidays: "Holidays",
-  consecutive: (days) => `${days} days off`,
-  oneDay: "1 day off",
-  shortLength: (days) => `${days} day${days === 1 ? "" : "s"}`,
+  consecutive: (days) => `${days} day${days === 1 ? "" : "s"} off`,
+  inTotal: (days) => `${days} days off`,
   makeupOn: (dates) => `Make-up: ${dates}`,
   daysLeft: (days) => `In ${days} day${days === 1 ? "" : "s"}`,
   now: "Now",
@@ -108,13 +106,13 @@ const en: typeof zh = {
   remindCustomBody: (date) => `You work on ${date}. Remember to set an alarm.`,
   widgetEmpty: "Open the script once to show this",
   year: "Full Year",
-  yearNote: "Tap any day to change it to a day off or a workday.",
+  yearNote: "Tap a day to switch between work and off. Tap again to undo.",
   customDays: "Custom Days",
-  customNote: "Add company holidays, leave, extra workdays or holiday duty. They replace the official schedule.",
+  customNote: "Set holiday duty, extra workdays, leave or company holidays. They replace the official schedule.",
   holidayDuty: (name) => `On duty, ${name}`,
   dutyOn: (dates) => `On duty: ${dates}`,
-  addDays: "Add Days",
-  editDays: "Edit Days",
+  pickDays: "Pick on Calendar",
+  addRange: "Add Date Range",
   customOff: "Custom day off",
   customWork: "Custom workday",
   name: "Name",
@@ -152,7 +150,21 @@ export function formatRange({ start, end }: { start: string; end: string }): str
   return `${formatDate(start)}–${sameMonth ? `${toDate(end).getDate()}${isChinese ? "日" : ""}` : formatDate(end)}`
 }
 
-export const formatDates = (dates: string[]) => toRanges(dates).map(formatRange).join(t.separator)
+// Lists dates without repeating the month, as in 2月1日、3日、5日. A single date also gets its weekday.
+export function formatDates(dates: string[]): string {
+  const ranges = toRanges(dates)
+  if (ranges.length === 1) return formatRange(ranges[0])
+  const short = (date: string) => `${toDate(date).getDate()}${isChinese ? "日" : ""}`
+  let month = ""
+  return ranges
+    .map(({ start, end }) => {
+      const isNewMonth = start.slice(0, 7) !== month
+      month = end.slice(0, 7)
+      const from = isNewMonth ? formatDate(start) : short(start)
+      return start === end ? from : `${from}–${start.slice(0, 7) === month ? short(end) : formatDate(end)}`
+    })
+    .join(t.separator)
+}
 
 export function relativeDay(date: string, today: string): string {
   return date === today ? t.today : date === addDays(today, 1) ? t.tomorrow : formatDate(date)
@@ -175,9 +187,14 @@ export function formatMonths(start: string, end: string): string {
   return start.slice(0, 7) === end.slice(0, 7) ? formatMonth(start) : `${formatMonth(start)}–${formatMonth(end)}`
 }
 
-export function reason({ kind, off, name, custom, onDuty }: Day): string {
-  if (onDuty && !name) return t.holidayDuty(holidayName(onDuty))
-  if (custom) return name || (off ? t.customOff : t.customWork)
+export function groupName({ off, name, onDuty }: Pick<CustomGroup, "off" | "name" | "onDuty">): string {
+  if (name) return name
+  return onDuty ? t.holidayDuty(holidayName(onDuty)) : off ? t.customOff : t.customWork
+}
+
+export function reason(day: Day): string {
+  const { kind, name, custom } = day
+  if (custom) return groupName({ off: day.off, name: name ?? "", onDuty: day.onDuty })
   if (kind === "holiday") return t.holiday(holidayName(name!))
   if (kind === "makeup") return t.makeup(holidayName(name!))
   return kind === "weekend" ? t.weekend : t.workday
@@ -190,6 +207,8 @@ export function outlook(day: Day, today: string, specials: Specials, pattern: Pa
   const start = relativeDay(day.date, today)
   return workdays === 1 ? t.lastWorkday(start, length) : t.untilBreak(start, workdays, length)
 }
+
+export const formatLength = ({ length, isSplit }: Holiday) => (isSplit ? t.inTotal(length) : t.consecutive(length))
 
 export function countdown(holiday: Holiday, today: string): string {
   const days = daysBetween(today, holiday.start)

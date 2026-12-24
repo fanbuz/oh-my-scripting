@@ -1,7 +1,7 @@
 import { AccessoryWidgetBackground, Divider, HStack, Script, Spacer, Text, VStack, Widget, ZStack } from "scripting"
 import { addDays, Day, describeDay, Holiday, Pattern, Specials, toDate, toKey, upcomingHolidays, withCustomDays } from "./days"
 import { loadCustomDays, loadSettings, loadSpecials } from "./store"
-import { answer, answerLabel, countdown, formatDate, formatRange, holidayName, outlook, reason, relativeDay, t } from "./text"
+import { answer, answerLabel, countdown, formatDate, formatLength, formatRange, holidayName, outlook, reason, relativeDay, t } from "./text"
 import { dayColor, focusDate, WeeksCalendar } from "./views"
 
 type Props = { day: Day; today: string; specials: Specials; pattern: Pattern; holidays: Holiday[] }
@@ -45,13 +45,13 @@ function HolidayList({ holidays, today }: Props) {
               {holidayName(holiday.name)}
             </Text>
             <Text font="caption2" foregroundStyle="secondaryLabel" lineLimit={1} minScaleFactor={0.8}>
-              {holiday.length > 1 ? formatRange(holiday) : formatDate(holiday.start)}
+              {holiday.start === holiday.end ? formatDate(holiday.start) : formatRange(holiday)}
             </Text>
           </VStack>
           <Spacer />
           <VStack alignment="trailing" spacing={0} layoutPriority={1}>
             <Text font="footnote" lineLimit={1}>
-              {t.shortLength(holiday.length)}
+              {formatLength(holiday)}
             </Text>
             <Text font="caption2" foregroundStyle="secondaryLabel" monospacedDigit lineLimit={1}>
               {countdown(holiday, today)}

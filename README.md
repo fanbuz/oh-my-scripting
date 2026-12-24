@@ -46,7 +46,7 @@ Do you work tomorrow? See the answer at a glance, including China mainland publi
 - **Nothing to set up.** Holidays come from Apple's calendar and update by themselves, with no permissions needed.<br>**无需设置。** 放假安排来自苹果日历，自动更新，也不需要任何授权。
 - **Widgets.** Home Screen and Lock Screen widgets show today before noon and tomorrow after that.<br>**小组件。** 桌面和锁屏小组件在中午前显示今天，之后显示明天。
 - **Your own schedule.** Choose Saturday and Sunday, Sunday only, or every other Saturday off.<br>**适配作息。** 支持双休、单休和大小周。
-- **Custom days.** Add company holidays, leave, extra workdays or holiday duty, or tap any day in the full-year calendar to change it.<br>**自定义日期。** 可添加公司放假、年假、加班或节假日值班，也可在全年日历中点任意一天直接修改。
+- **Custom days.** Tap days in the full-year calendar to switch between work and off, handy for holiday duty on scattered days. Company holidays can be added as a range.<br>**自定义日期。** 在全年日历上点一下即可切换上班和休息，分散的值班日也能快速设置。公司长假可一次添加一段。
 - **Optional reminder.** Get a notification at 8 PM the evening before a make-up day or holiday duty.<br>**提醒（可选）。** 补班或值班前一晚 8 点发通知，记得定闹钟。
 
 **[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D)** | [Source code · 查看源码](scripts/Day%20Off)
