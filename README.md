@@ -10,18 +10,35 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 
 ## Scripts | 脚本
 
-No scripts yet. The first one is on the way.
+| Script | Description | Install |
+| --- | --- | --- |
+| [Price Gap<br>价差](scripts/Price%20Gap) | Compare app and in-app purchase prices across 49 regions, converted to your currency and sorted from lowest to highest. Watch items on the Home Screen and Lock Screen with widgets.<br><br>比较 App 与内购在 49 个地区的售价，换算成同一货币后从低到高排列。关注的项目可在桌面和锁屏小组件中查看。 | [Import<br>导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D) |
 
-暂无脚本，首个脚本正在准备中。
+Open the import link on your iPhone or iPad.
+
+请在 iPhone 或 iPad 上打开导入链接。
+
+### Price Gap | 价差
+
+- **Search or paste.** Enter an app name, paste an App Store link, or share an app from the App Store to Scripting.
+  **搜索或粘贴。** 输入 App 名称、粘贴 App Store 链接，或从 App Store 分享到 Scripting。
+- **Same item, every region.** Purchases are matched by ID, so different names in different regions don't matter.
+  **同一项目，逐区对比。** 内购按编号匹配，各地区名称不同也不影响。
+- **Watch.** Tap the star to show an item on the home page and in widgets. A small widget shows the first item. Enter a number as its parameter to pick another.
+  **关注。** 点星标后，项目会显示在首页和小组件中。小号小组件默认显示第一项，在参数中填写数字可切换。
+
+Prices come from the App Store, and Apple only lists some popular in-app purchases in each region. Exchange rates are from [Exchange Rate API](https://www.exchangerate-api.com). Converted prices are for reference only.
+
+价格来自 App Store，苹果在每个地区只公布部分热门内购。汇率来自 [Exchange Rate API](https://www.exchangerate-api.com)，折算价格仅供参考。
 
 ## Usage | 使用方法
 
 1. Install Scripting from the [App Store](https://apps.apple.com/app/id6479691128).
    从 [App Store](https://apps.apple.com/app/id6479691128) 安装 Scripting。
-2. Copy the GitHub link of a script directory and open [Import Scripts](https://scripting.fun/import_scripts) to generate an import link.
-   复制脚本目录的 GitHub 链接，打开[导入脚本](https://scripting.fun/import_scripts)页面生成导入链接。
-3. Open the link on your iPhone or iPad, review the requested permissions, then import.
-   在 iPhone 或 iPad 上打开该链接，确认所需权限后导入。
+2. Open an import link from the table above on your iPhone or iPad.
+   在 iPhone 或 iPad 上打开上表中的导入链接。
+3. Review the script and its permissions, then import.
+   查看脚本内容和所需权限后导入。
 
 ## Structure | 目录结构
 
