@@ -1,10 +1,11 @@
-import { Button, ContentUnavailableView, HStack, List, Navigation, NavigationLink, NavigationStack, Picker, ProgressView, Script, Section, Spacer, Text, Toggle, useEffect, useState, VStack, Widget } from "scripting"
+import { Button, ContentUnavailableView, HStack, Image, List, Navigation, NavigationLink, NavigationStack, Picker, ProgressView, Rectangle, Script, Section, Spacer, Text, Toggle, useEffect, useState, VStack, Widget } from "scripting"
 import { AddRangePage } from "./add"
 import { addDays, clearDays, CustomDays, CustomGroup, describeDay, groupCustomDays, Holiday, RestDays, Specials, toKey, upcomingHolidays, weekday, withCustomDays } from "./days"
+import { gradientOf, lineFor, LOOKS, moodOf } from "./moods"
 import { updateReminders } from "./reminders"
 import { loadCustomDays, loadSettings, loadSpecials, saveCustomDays, savedSpecials, saveSettings, Settings } from "./store"
-import { answer, answerLabel, countdown, formatDates, formatLength, formatMonths, formatRange, groupName, holidayName, outlook, reason, t } from "./text"
-import { calendarEnd, calendarStart, dayColor, focusDate, MAKEUP_COLOR, OFF_COLOR, WeeksCalendar } from "./views"
+import { answer, countdown, eyebrow, formatDates, formatLength, formatMonths, formatRange, groupName, holidayName, outlook, t } from "./text"
+import { calendarEnd, calendarStart, focusDate, MAKEUP_COLOR, OFF_COLOR, WeeksCalendar } from "./views"
 import { YearPage } from "./year"
 
 const REST_OPTIONS: RestDays[] = ["double", "single", "alternate"]
@@ -104,18 +105,31 @@ function sections({ official, customDays, settings, onSettings, onCustomDays, on
   const holidays = upcomingHolidays(today, specials, settings)
   const saturday = addDays(today, 6 - weekday(today))
   const worksSaturday = !describeDay(saturday, {}, settings).off
+  const mood = moodOf(day, specials, settings)
+  const look = LOOKS[mood]
   const yearPage = <YearPage official={official} pattern={settings} onChange={onCustomDays} />
 
   return (
     <>
       <Section>
-        <VStack alignment="leading" spacing={4} padding={{ vertical: 6 }} accessibilityElement="combine">
-          <Text foregroundStyle="secondaryLabel">{answerLabel(day, today)}</Text>
-          <Text font="largeTitle" fontWeight="bold" foregroundStyle={dayColor(day)}>
-            {answer(day, today)}
-          </Text>
-          <Text foregroundStyle="secondaryLabel">{`${reason(day)} · ${outlook(day, today, specials, settings)}`}</Text>
-        </VStack>
+        <HStack listRowBackground={<Rectangle fill={gradientOf(look)} />} accessibilityElement="combine">
+          <VStack alignment="leading" spacing={4} padding={{ vertical: 6 }}>
+            <Text font="subheadline" fontWeight="medium" foregroundStyle={look.secondary}>
+              {eyebrow(day, today)}
+            </Text>
+            <Text font="largeTitle" fontWeight="bold" foregroundStyle={look.hero}>
+              {answer(day, today)}
+            </Text>
+            <Text fontWeight="medium" foregroundStyle={look.primary}>
+              {lineFor(mood, day.date)}
+            </Text>
+            <Text font="subheadline" foregroundStyle={look.secondary}>
+              {outlook(day, today, specials, settings)}
+            </Text>
+          </VStack>
+          <Spacer />
+          <Image systemName={look.symbol} resizable scaleToFit frame={{ width: 72, height: 72 }} foregroundStyle={look.hero} opacity={0.18} accessibilityHidden />
+        </HStack>
       </Section>
 
       <Section header={<Text>{t.nextWeeks(formatMonths(calendarStart(today), calendarEnd(today)))}</Text>}>

@@ -1,7 +1,7 @@
 import { Device } from "scripting"
 import { addDays, CustomGroup, Day, daysBetween, Holiday, nextBreak, Pattern, Specials, toDate, toRanges } from "./days"
 
-const isChinese = Device.systemLanguageCode === "zh"
+export const isChinese = Device.systemLanguageCode === "zh"
 const locale = isChinese ? "zh-CN" : "en-US"
 
 const zh = {
@@ -20,8 +20,9 @@ const zh = {
   workday: "普通工作日",
   holiday: (name: string) => `${name}放假`,
   makeup: (name: string) => `${name}调休补班`,
+  makeupLabel: (name: string) => `${name}补班`,
   lastWorkday: (day: string, length: number) => `${day}上完，休 ${length} 天`,
-  untilBreak: (day: string, workdays: number, length: number) => `${day}起连上 ${workdays} 天，休 ${length} 天`,
+  untilBreak: (day: string, workdays: number, length: number) => `${day.replace("天", "")}起连上 ${workdays} 天，休 ${length} 天`,
   breakUntil: (date: string) => `休到${date}`,
   lastDayOff: "休息的最后一天",
   nextWeeks: (months: string) => `近四周 · ${months}`,
@@ -81,6 +82,7 @@ const en: typeof zh = {
   workday: "Regular workday",
   holiday: (name) => name,
   makeup: (name) => `Make-up day for ${name}`,
+  makeupLabel: () => "Make-up day",
   lastWorkday: (_, length) => `Then ${length} day${length === 1 ? "" : "s"} off`,
   untilBreak: (_, workdays, length) => `${workdays} workdays, then ${length} off`,
   breakUntil: (date) => `Off until ${date}`,
@@ -198,6 +200,13 @@ export function reason(day: Day): string {
   if (kind === "holiday") return t.holiday(holidayName(name!))
   if (kind === "makeup") return t.makeup(holidayName(name!))
   return kind === "weekend" ? t.weekend : t.workday
+}
+
+// The line above the answer: the date, and what is special about it.
+export function eyebrow(day: Day, today: string): string {
+  if (day.kind === "work" || day.kind === "weekend") return answerLabel(day, today)
+  const label = day.kind === "makeup" && !day.custom ? t.makeupLabel(holidayName(day.name!)) : day.custom ? reason(day) : holidayName(day.name!)
+  return isChinese ? `${formatDate(day.date)} ${formatWeekday(day.date)} · ${label}` : `${relativeDay(day.date, today)} · ${label}`
 }
 
 // What comes after `day`: how long until a break, or how long the current one lasts.
