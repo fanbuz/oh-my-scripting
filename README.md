@@ -8,9 +8,12 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 
 ## Scripts | 脚本
 
-| Script&nbsp;·&nbsp;脚本 | Install&nbsp;·&nbsp;安装 | Version&nbsp;·&nbsp;版本 | Updated&nbsp;·&nbsp;更新日期 |
-| :-- | :-: | :-: | :-: |
-| [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D) | 1.1.0 | 2026&#8209;12&#8209;24 |
+| Script&nbsp;·&nbsp;脚本 | Install&nbsp;·&nbsp;安装 | Plan&nbsp;·&nbsp;使用条件 | Version&nbsp;·&nbsp;版本 | Updated&nbsp;·&nbsp;更新日期 |
+| :-- | :-: | :-: | :-: | :-: |
+| [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.0 | 2026&#8209;12&#8209;24 |
+| [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.0 | 2026&#8209;12&#8209;24 |
+
+**Free** scripts work in the free version of Scripting. **PRO** scripts need Scripting PRO.<br>标为**免费**的脚本用 Scripting 免费版即可使用，标为 **PRO** 的需要 Scripting PRO。
 
 ### How to install | 安装方法
 
@@ -34,6 +37,19 @@ Prices come from the App Store, and Apple only lists some popular in-app purchas
 
 **[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D)** | [Source code · 查看源码](scripts/Price%20Gap)
 
+## Day Off | 上班吗
+
+Do you work tomorrow? See the answer at a glance, including China mainland public holidays and make-up workdays.
+
+明天要上班吗？一眼看到答案，已自动算好中国大陆的放假和调休补班。
+
+- **Nothing to set up.** Holidays come from Apple's calendar and update by themselves, with no permissions needed.<br>**无需设置。** 放假安排来自苹果日历，自动更新，也不需要任何授权。
+- **Widgets.** Home Screen and Lock Screen widgets show today before noon and tomorrow after that.<br>**小组件。** 桌面和锁屏小组件在中午前显示今天，之后显示明天。
+- **Your own schedule.** Choose Saturday and Sunday, Sunday only, or every other Saturday off.<br>**适配作息。** 支持双休、单休和大小周。
+- **Optional reminder.** Get a notification at 8 PM the evening before a make-up workday.<br>**补班提醒（可选）。** 补班前一晚 8 点发通知，记得定闹钟。
+
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D)** | [Source code · 查看源码](scripts/Day%20Off)
+
 ## Development | 本地开发
 
 Requires Node.js 20 or later. Enable the pre-commit check once after cloning, then sync scripts between your computer and the app:
@@ -56,9 +72,9 @@ scripts/<Script Name>/
 └── widget.tsx     # Optional widget | 可选的小组件
 ```
 
-When releasing, update the version in `script.json` and the version and date in the table above.
+When releasing, update the version in `script.json` and the plan, version and date in the table above.
 
-发布新版本时，请同步更新 `script.json` 中的版本号，以及上方表格中的版本和日期。
+发布新版本时，请同步更新 `script.json` 中的版本号，以及上方表格中的使用条件、版本和日期。
 
 ## Sensitive data rules | 脱敏规则
 

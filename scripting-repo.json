@@ -11,6 +11,15 @@
         "currency",
         "widget"
       ]
+    },
+    {
+      "slug": "day-off",
+      "path": "scripts/Day Off",
+      "tags": [
+        "calendar",
+        "holiday",
+        "widget"
+      ]
     }
   ]
 }

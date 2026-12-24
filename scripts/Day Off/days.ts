@@ -1,0 +1,116 @@
+// Dates are plain "yyyy-mm-dd" strings, so time zones and daylight saving never shift a day.
+export type Special = { off: boolean; name: string }
+// Official days off and make-up workdays by date.
+export type Specials = Record<string, Special>
+
+export type RestDays = "double" | "single" | "alternate"
+// `workSaturday` is any Saturday that is a workday, for people who work every other Saturday.
+export type Pattern = { rest: RestDays; workSaturday?: string }
+
+export type DayKind = "work" | "weekend" | "holiday" | "makeup"
+export type Day = { date: string; kind: DayKind; off: boolean; name?: string }
+
+export type Holiday = {
+  name: string
+  // First and last day off in a row, including weekends next to the holiday.
+  start: string
+  end: string
+  length: number
+  makeup: string[]
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+export function toDate(date: string): Date {
+  const [year, month, day] = date.split("-").map(Number)
+  return new Date(year, month - 1, day)
+}
+
+export function toKey(date: Date): string {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-")
+}
+
+export function addDays(date: string, days: number): string {
+  const result = toDate(date)
+  result.setDate(result.getDate() + days)
+  return toKey(result)
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toDate(to).getTime() - toDate(from).getTime()) / DAY)
+}
+
+export const weekday = (date: string) => toDate(date).getDay()
+
+export function describeDay(date: string, specials: Specials, pattern: Pattern): Day {
+  const special = specials[date]
+  if (special) return { date, kind: special.off ? "holiday" : "makeup", off: special.off, name: special.name }
+  const off = isUsualRestDay(date, pattern)
+  return { date, kind: off ? "weekend" : "work", off }
+}
+
+function isUsualRestDay(date: string, { rest, workSaturday }: Pattern): boolean {
+  const day = weekday(date)
+  if (day === 0) return true
+  if (day !== 6 || rest === "single") return false
+  if (rest === "double" || !workSaturday) return true
+  return Math.abs(daysBetween(workSaturday, date) / 7) % 2 === 1
+}
+
+// Workdays from `date` until the next day off, and how long that break is.
+export function nextBreak(date: string, specials: Specials, pattern: Pattern) {
+  const isOff = (day: string) => describeDay(day, specials, pattern).off
+  let start = date
+  while (!isOff(start)) start = addDays(start, 1)
+  let end = start
+  while (isOff(addDays(end, 1))) end = addDays(end, 1)
+  return { workdays: daysBetween(date, start), start, end, length: daysBetween(start, end) + 1 }
+}
+
+// Official holidays that haven't ended on `date`, in order.
+export function upcomingHolidays(date: string, specials: Specials, pattern: Pattern): Holiday[] {
+  const isOff = (day: string) => describeDay(day, specials, pattern).off
+  const holidays: Holiday[] = []
+  const dates = Object.keys(specials).sort()
+  for (const day of dates) {
+    const { off, name } = specials[day]
+    const last = holidays[holidays.length - 1]
+    if (!off || (last && day <= last.end)) continue
+    let [start, end] = [day, day]
+    while (isOff(addDays(start, -1))) start = addDays(start, -1)
+    while (isOff(addDays(end, 1))) end = addDays(end, 1)
+    holidays.push({ name, start, end, length: daysBetween(start, end) + 1, makeup: [] })
+  }
+  for (const day of dates) {
+    if (specials[day].off) continue
+    // A make-up day belongs to the closest holiday with the same name.
+    const [match] = holidays.filter((holiday) => holiday.name === specials[day].name).sort((a, b) => Math.abs(daysBetween(day, a.start)) - Math.abs(daysBetween(day, b.start)))
+    match?.makeup.push(day)
+  }
+  return holidays.filter((holiday) => holiday.end >= date)
+}
+
+// Reads the "休" and "班" days from Apple's holiday calendar.
+export function parseCalendar(text: string): Specials {
+  const specials: Specials = {}
+  const lines = text.replace(/\r?\n[ \t]/g, "").split(/\r?\n/)
+  let event: Record<string, string> = {}
+  for (const line of lines) {
+    if (line === "BEGIN:VEVENT") event = {}
+    else if (line === "END:VEVENT") {
+      const kind = event["X-APPLE-SPECIAL-DAY"]
+      if (kind !== "WORK-HOLIDAY" && kind !== "ALTERNATE-WORKDAY") continue
+      const name = event.SUMMARY.replace(/[（(].*$/, "").trim()
+      const start = fromCompact(event.DTSTART)
+      // The end date is exclusive and left out for single days.
+      const end = event.DTEND ? fromCompact(event.DTEND) : addDays(start, 1)
+      for (let day = start; day < end; day = addDays(day, 1)) specials[day] = { off: kind === "WORK-HOLIDAY", name }
+    } else {
+      const separator = line.indexOf(":")
+      if (separator > 0) event[line.slice(0, separator).split(";")[0]] = line.slice(separator + 1)
+    }
+  }
+  return specials
+}
+
+const fromCompact = (date: string) => `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`
