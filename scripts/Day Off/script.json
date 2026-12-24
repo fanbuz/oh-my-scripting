@@ -11,8 +11,8 @@
   },
   "version": "1.0.0",
   "entry": "index.tsx",
-  "icon": "calendar",
-  "color": "rgba(255, 149, 0, 1)",
+  "icon": "briefcase.fill",
+  "color": "rgba(217, 104, 18, 1)",
   "author": {
     "name": "Fanbuz",
     "github": "fanbuz"

@@ -1,5 +1,5 @@
 import { fetch } from "scripting"
-import { parseCalendar, Pattern, Specials } from "./days"
+import { CustomDays, parseCalendar, Pattern, Specials } from "./days"
 
 export type Settings = Pattern & { remind: boolean }
 
@@ -11,6 +11,7 @@ const MAX_AGE = 24 * 60 * 60 * 1000
 
 const SETTINGS_KEY = "settings"
 const SPECIALS_KEY = "specials"
+const CUSTOM_DAYS_KEY = "customDays"
 
 export function loadSettings(): Settings {
   return Storage.get<Settings>(SETTINGS_KEY) ?? { rest: "double", remind: false }
@@ -18,6 +19,19 @@ export function loadSettings(): Settings {
 
 export function saveSettings(settings: Settings) {
   Storage.set(SETTINGS_KEY, settings)
+}
+
+export function loadCustomDays(): CustomDays[] {
+  return Storage.get<CustomDays[]>(CUSTOM_DAYS_KEY) ?? []
+}
+
+// Adds the days, or replaces those with the same ID.
+export function saveCustomDays(days: CustomDays) {
+  Storage.set(CUSTOM_DAYS_KEY, [...loadCustomDays().filter((other) => other.id !== days.id), days])
+}
+
+export function removeCustomDays(id: string) {
+  Storage.set(CUSTOM_DAYS_KEY, loadCustomDays().filter((days) => days.id !== id))
 }
 
 export function savedSpecials(): Specials | undefined {

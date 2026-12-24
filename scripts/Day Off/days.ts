@@ -1,14 +1,17 @@
 // Dates are plain "yyyy-mm-dd" strings, so time zones and daylight saving never shift a day.
-export type Special = { off: boolean; name: string }
-// Official days off and make-up workdays by date.
+export type Special = { off: boolean; name: string; custom?: boolean }
+// Days that differ from the usual week, by date.
 export type Specials = Record<string, Special>
 
 export type RestDays = "double" | "single" | "alternate"
 // `workSaturday` is any Saturday that is a workday, for people who work every other Saturday.
 export type Pattern = { rest: RestDays; workSaturday?: string }
 
+// Days set by the user, such as a company holiday. An empty name is allowed.
+export type CustomDays = { id: string; start: string; end: string; off: boolean; name: string }
+
 export type DayKind = "work" | "weekend" | "holiday" | "makeup"
-export type Day = { date: string; kind: DayKind; off: boolean; name?: string }
+export type Day = { date: string; kind: DayKind; off: boolean; name?: string; custom?: boolean }
 
 export type Holiday = {
   name: string
@@ -44,7 +47,7 @@ export const weekday = (date: string) => toDate(date).getDay()
 
 export function describeDay(date: string, specials: Specials, pattern: Pattern): Day {
   const special = specials[date]
-  if (special) return { date, kind: special.off ? "holiday" : "makeup", off: special.off, name: special.name }
+  if (special) return { date, kind: special.off ? "holiday" : "makeup", ...special }
   const off = isUsualRestDay(date, pattern)
   return { date, kind: off ? "weekend" : "work", off }
 }
@@ -57,6 +60,18 @@ function isUsualRestDay(date: string, { rest, workSaturday }: Pattern): boolean 
   return Math.abs(daysBetween(workSaturday, date) / 7) % 2 === 1
 }
 
+// Custom days replace the official ones. When they overlap, the one added last wins.
+export function withCustomDays(specials: Specials, customDays: CustomDays[]): Specials {
+  const merged = { ...specials }
+  for (const { start, end, off, name } of customDays) {
+    for (let date = start; date <= end; date = addDays(date, 1)) {
+      // Keep the official name when both agree, such as Spring Festival inside a longer company holiday.
+      merged[date] = specials[date]?.off === off ? specials[date] : { off, name, custom: true }
+    }
+  }
+  return merged
+}
+
 // Workdays from `date` until the next day off, and how long that break is.
 export function nextBreak(date: string, specials: Specials, pattern: Pattern) {
   const isOff = (day: string) => describeDay(day, specials, pattern).off
@@ -67,22 +82,25 @@ export function nextBreak(date: string, specials: Specials, pattern: Pattern) {
   return { workdays: daysBetween(date, start), start, end, length: daysBetween(start, end) + 1 }
 }
 
-// Official holidays that haven't ended on `date`, in order.
+// Official and custom holidays that haven't ended on `date`, in order.
 export function upcomingHolidays(date: string, specials: Specials, pattern: Pattern): Holiday[] {
   const isOff = (day: string) => describeDay(day, specials, pattern).off
   const holidays: Holiday[] = []
   const dates = Object.keys(specials).sort()
   for (const day of dates) {
-    const { off, name } = specials[day]
+    const { off } = specials[day]
     const last = holidays[holidays.length - 1]
     if (!off || (last && day <= last.end)) continue
     let [start, end] = [day, day]
     while (isOff(addDays(start, -1))) start = addDays(start, -1)
     while (isOff(addDays(end, 1))) end = addDays(end, 1)
+    // The official name wins when a custom holiday touches an official one.
+    const included = dates.filter((date) => date >= start && date <= end).map((date) => specials[date])
+    const { name } = included.find((special) => !special.custom) ?? included[0]
     holidays.push({ name, start, end, length: daysBetween(start, end) + 1, makeup: [] })
   }
   for (const day of dates) {
-    if (specials[day].off) continue
+    if (specials[day].off || specials[day].custom) continue
     // A make-up day belongs to the closest holiday with the same name.
     const [match] = holidays.filter((holiday) => holiday.name === specials[day].name).sort((a, b) => Math.abs(daysBetween(day, a.start)) - Math.abs(daysBetween(day, b.start)))
     match?.makeup.push(day)

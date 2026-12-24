@@ -18,7 +18,7 @@ export async function updateReminders(settings: Settings, specials: Specials): P
     const time = reminderTime(date)
     await Notification.schedule({
       title: t.remindTitle,
-      body: t.remindBody(formatFull(date), holidayName(specials[date].name)),
+      body: specials[date].custom ? t.remindCustomBody(formatFull(date)) : t.remindBody(formatFull(date), holidayName(specials[date].name)),
       trigger: new CalendarNotificationTrigger({
         dateMatching: new DateComponents({ year: time.getFullYear(), month: time.getMonth() + 1, day: time.getDate(), hour: REMINDER_HOUR, minute: 0 }),
         repeats: false,

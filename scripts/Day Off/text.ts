@@ -20,13 +20,16 @@ const zh = {
   workday: "普通工作日",
   holiday: (name: string) => `${name}放假`,
   makeup: (name: string) => `${name}调休补班`,
-  untilBreak: (workdays: number, length: number) => `再上 ${workdays} 天，休 ${length} 天`,
+  lastWorkday: (day: string, length: number) => `${day}上完，休 ${length} 天`,
+  untilBreak: (day: string, workdays: number, length: number) => `${day}起连上 ${workdays} 天，休 ${length} 天`,
   breakUntil: (date: string) => `休到${date}`,
-  nextWeeks: "近四周",
+  lastDayOff: "休息的最后一天",
+  nextWeeks: (months: string) => `近四周 · ${months}`,
   holidays: "放假安排",
   consecutive: (days: number) => `连休 ${days} 天`,
   oneDay: "休 1 天",
-  makeupOn: (dates: string) => `${dates}补班`,
+  shortLength: (days: number) => (days > 1 ? `连休 ${days} 天` : "休 1 天"),
+  makeupOn: (dates: string) => `补班：${dates}`,
   daysLeft: (days: number) => `还有 ${days} 天`,
   now: "放假中",
   notPublished: "之后的放假安排还没有公布，公布后会自动更新。",
@@ -40,7 +43,23 @@ const zh = {
   remindFailed: "无法开启提醒，请在系统设置中允许 Scripting 发送通知。",
   remindTitle: "明天要上班",
   remindBody: (date: string, name: string) => `${date}是${name}调休补班，记得定闹钟。`,
+  remindCustomBody: (date: string) => `${date}要上班，记得定闹钟。`,
   widgetEmpty: "打开脚本即可显示",
+  year: "全年日历",
+  yearNote: "点任意一天，可以改成休息或上班。",
+  customDays: "自定义日期",
+  customNote: "公司放假、年假或加班都可以加进来，优先于官方安排。",
+  addDays: "添加日期",
+  editDays: "编辑日期",
+  customOff: "自定义休息",
+  customWork: "自定义上班",
+  name: "名称",
+  namePrompt: "例如：公司放假（可不填）",
+  start: "开始",
+  end: "结束",
+  save: "保存",
+  cancel: "取消",
+  remove: "删除",
   separator: "、",
 }
 
@@ -60,12 +79,15 @@ const en: typeof zh = {
   workday: "Regular workday",
   holiday: (name) => name,
   makeup: (name) => `Make-up day for ${name}`,
-  untilBreak: (workdays, length) => `${workdays} workday${workdays === 1 ? "" : "s"}, then ${length} off`,
+  lastWorkday: (_, length) => `Then ${length} day${length === 1 ? "" : "s"} off`,
+  untilBreak: (_, workdays, length) => `${workdays} workdays, then ${length} off`,
   breakUntil: (date) => `Off until ${date}`,
-  nextWeeks: "Next Four Weeks",
+  lastDayOff: "Last day off",
+  nextWeeks: (months) => `Next Four Weeks · ${months}`,
   holidays: "Holidays",
   consecutive: (days) => `${days} days off`,
   oneDay: "1 day off",
+  shortLength: (days) => `${days} day${days === 1 ? "" : "s"}`,
   makeupOn: (dates) => `Make-up: ${dates}`,
   daysLeft: (days) => `In ${days} day${days === 1 ? "" : "s"}`,
   now: "Now",
@@ -80,8 +102,24 @@ const en: typeof zh = {
   remindFailed: "Couldn't turn on reminders. Allow notifications for Scripting in Settings.",
   remindTitle: "You Work Tomorrow",
   remindBody: (date, name) => `${date} is a make-up day for ${name}. Remember to set an alarm.`,
+  remindCustomBody: (date) => `You work on ${date}. Remember to set an alarm.`,
   widgetEmpty: "Open the script once to show this",
-  separator: ", ",
+  year: "Full Year",
+  yearNote: "Tap any day to change it to a day off or a workday.",
+  customDays: "Custom Days",
+  customNote: "Add company holidays, leave or extra workdays. They replace the official schedule.",
+  addDays: "Add Days",
+  editDays: "Edit Days",
+  customOff: "Custom day off",
+  customWork: "Custom workday",
+  name: "Name",
+  namePrompt: "Company holiday (optional)",
+  start: "Start",
+  end: "End",
+  save: "Save",
+  cancel: "Cancel",
+  remove: "Delete",
+  separator: " · ",
 }
 
 export const t = isChinese ? zh : en
@@ -97,12 +135,12 @@ const ENGLISH_NAMES: Record<string, string> = {
   国庆节: "National Day",
 }
 
-export const holidayName = (name: string) => (isChinese ? name : ENGLISH_NAMES[name] ?? name)
+export const holidayName = (name: string) => (isChinese ? name : ENGLISH_NAMES[name] ?? name) || t.customOff
 export const formatDate = (date: string) => toDate(date).toLocaleDateString(locale, { month: isChinese ? "long" : "short", day: "numeric" })
 export const formatWeekday = (date: string) => toDate(date).toLocaleDateString(locale, { weekday: "short" })
 export const formatFull = (date: string) => (isChinese ? `${formatDate(date)}（${formatWeekday(date)}）` : `${formatWeekday(date)}, ${formatDate(date)}`)
 
-export function formatRange({ start, end }: Holiday): string {
+export function formatRange({ start, end }: { start: string; end: string }): string {
   if (start === end) return formatFull(start)
   const sameMonth = start.slice(0, 7) === end.slice(0, 7)
   return `${formatDate(start)}–${sameMonth ? `${toDate(end).getDate()}${isChinese ? "日" : ""}` : formatDate(end)}`
@@ -112,20 +150,36 @@ export function relativeDay(date: string, today: string): string {
   return date === today ? t.today : date === addDays(today, 1) ? t.tomorrow : formatDate(date)
 }
 
+// Chinese fits the day into the answer. In English that is too long for a widget, so the day goes above it.
 export function answer(day: Day, today: string): string {
-  return [relativeDay(day.date, today), day.off ? t.off : t.work].join(isChinese ? "" : ": ")
+  const result = day.off ? t.off : t.work
+  return isChinese ? relativeDay(day.date, today) + result : result
 }
 
-export function reason({ kind, name }: Day): string {
+export function answerLabel(day: Day, today: string): string {
+  return isChinese ? formatFull(day.date) : `${relativeDay(day.date, today)} · ${formatFull(day.date)}`
+}
+
+export const formatYearMonth = (date: string) => toDate(date).toLocaleDateString(locale, { year: "numeric", month: "long" })
+export const formatMonth = (date: string) => toDate(date).toLocaleDateString(locale, { month: "short" })
+
+export function formatMonths(start: string, end: string): string {
+  return start.slice(0, 7) === end.slice(0, 7) ? formatMonth(start) : `${formatMonth(start)}–${formatMonth(end)}`
+}
+
+export function reason({ kind, off, name, custom }: Day): string {
+  if (custom) return name || (off ? t.customOff : t.customWork)
   if (kind === "holiday") return t.holiday(holidayName(name!))
   if (kind === "makeup") return t.makeup(holidayName(name!))
   return kind === "weekend" ? t.weekend : t.workday
 }
 
 // What comes after `day`: how long until a break, or how long the current one lasts.
-export function outlook(day: Day, specials: Specials, pattern: Pattern): string {
+export function outlook(day: Day, today: string, specials: Specials, pattern: Pattern): string {
   const { workdays, end, length } = nextBreak(day.date, specials, pattern)
-  return day.off ? t.breakUntil(formatFull(end)) : t.untilBreak(workdays, length)
+  if (day.off) return end === day.date ? t.lastDayOff : t.breakUntil(formatFull(end))
+  const start = relativeDay(day.date, today)
+  return workdays === 1 ? t.lastWorkday(start, length) : t.untilBreak(start, workdays, length)
 }
 
 export function countdown(holiday: Holiday, today: string): string {
