@@ -4,7 +4,7 @@ import { SAVING_COLOR } from "./pages/components"
 import { formatMoney, formatPercent } from "./pricing"
 import { findRegion } from "./regions"
 import { loadSettings } from "./store"
-import { loadWatches, refreshWatch, shortName, updateWatch, Watch } from "./watch"
+import { loadWatches, refreshWatch, RegionPrice, shortName, updateWatch, Watch } from "./watch"
 
 const HOUR = 60 * 60 * 1000
 const MAX_AGE = 12 * HOUR
@@ -23,7 +23,8 @@ const savingColor = isClear ? "systemGreen" : SAVING_COLOR
 const linkTo = (watch: Watch) => Script.createRunURLScheme(Script.name, { app: watch.app.id, item: watch.ids[0] })
 const title = (watch: Watch) => watch.name || shortName(watch.app)
 const subtitle = (watch: Watch) => (watch.name ? shortName(watch.app) : t.appPrice)
-const price = (watch: Watch) => formatMoney(watch.lowest.converted, findRegion(watch.home)!.currency)
+const money = (amount: number, watch: Watch) => formatMoney(amount, findRegion(watch.home)!.currency)
+const price = (watch: Watch) => money(watch.lowest.converted, watch)
 const lowestRegion = (watch: Watch) => regionName(findRegion(watch.lowest.code)!)
 const saving = (watch: Watch) => ((watch.saving ?? 0) > 0 ? t.save(formatPercent(watch.saving!)) : undefined)
 
@@ -64,7 +65,57 @@ function LockScreen({ watch }: { watch?: Watch }) {
 
 function Single({ watch }: { watch: Watch }) {
   return (
-    <VStack alignment="leading" spacing={2} frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }} padding={14} widgetURL={linkTo(watch)}>
+    <VStack padding={14} widgetURL={linkTo(watch)}>
+      <Summary watch={watch} />
+    </VStack>
+  )
+}
+
+// With one item there is room for the next cheapest regions and the reference region.
+function Detail({ watch }: { watch: Watch }) {
+  const others = (watch.next ?? []).slice(0, isLarge ? 4 : 3).filter((other) => other.code !== watch.home)
+  const rows = watch.reference && watch.lowest.code !== watch.home ? [...others, watch.reference] : others
+  const summary = <Summary watch={watch} />
+  const list = (
+    <VStack spacing={isLarge ? 11 : 8} frame={{ maxWidth: "infinity" }}>
+      {rows.map((row) => (
+        <RegionRow key={row.code} row={row} watch={watch} />
+      ))}
+    </VStack>
+  )
+  return isLarge ? (
+    <VStack spacing={14} padding={18} frame={{ maxWidth: "infinity", maxHeight: "infinity" }} widgetURL={linkTo(watch)}>
+      {summary}
+      <Divider />
+      {list}
+    </VStack>
+  ) : (
+    <HStack spacing={14} padding={16} frame={{ maxWidth: "infinity", maxHeight: "infinity" }} widgetURL={linkTo(watch)}>
+      {summary}
+      <Divider />
+      {list}
+    </HStack>
+  )
+}
+
+function RegionRow({ row, watch }: { row: RegionPrice; watch: Watch }) {
+  const isHome = row.code === watch.home
+  return (
+    <HStack spacing={6} font={isLarge ? "subheadline" : "footnote"}>
+      <Text foregroundStyle="secondaryLabel" lineLimit={1}>
+        {regionName(findRegion(row.code)!)}
+      </Text>
+      <Spacer />
+      <Text fontWeight={isHome ? "regular" : "semibold"} foregroundStyle={isHome ? "secondaryLabel" : "label"} monospacedDigit lineLimit={1} layoutPriority={1}>
+        {money(row.converted, watch)}
+      </Text>
+    </HStack>
+  )
+}
+
+function Summary({ watch }: { watch: Watch }) {
+  return (
+    <VStack alignment="leading" spacing={2} frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}>
       <Text font="subheadline" fontWeight="semibold" lineLimit={2}>
         {title(watch)}
       </Text>
@@ -146,8 +197,8 @@ function visibleWatches(watches: Watch[]): Watch[] {
 // Checking every region takes a while, so each update refreshes only the item that is most out of date.
 async function refreshOldest(watches: Watch[]) {
   const { home } = loadSettings()
-  // A price saved for another reference region is out of date right away.
-  const age = (watch: Watch) => (watch.home === home ? Date.now() - watch.updatedAt : Infinity)
+  // Prices saved for another reference region, or by version 1.0, are out of date right away.
+  const age = (watch: Watch) => (watch.home === home && watch.next ? Date.now() - watch.updatedAt : Infinity)
   const [oldest] = [...watches].sort((a, b) => age(b) - age(a) || 0)
   if (!oldest || age(oldest) < MAX_AGE) return
   const fresh = await Promise.race([refreshWatch(oldest), new Promise<undefined>((resolve) => setTimeout(resolve, TIME_LIMIT))])
@@ -159,7 +210,7 @@ async function run() {
   await refreshOldest(visibleWatches(loadWatches())).catch(console.error)
   const all = loadWatches()
   const watches = visibleWatches(all)
-  const view = isLockScreen ? <LockScreen watch={watches[0]} /> : !watches.length ? <Empty /> : rowLimit ? <Several watches={watches} total={all.length} /> : <Single watch={watches[0]} />
+  const view = isLockScreen ? <LockScreen watch={watches[0]} /> : !watches.length ? <Empty /> : !rowLimit ? <Single watch={watches[0]} /> : watches.length > 1 ? <Several watches={watches} total={all.length} /> : <Detail watch={watches[0]} />
   Widget.present(view, { policy: "after", date: new Date(Date.now() + 2 * HOUR) })
 }
 

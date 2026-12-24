@@ -1,7 +1,9 @@
 import { AppSummary, fetchListings, fetchRates } from "./api"
-import { compare, Comparison, Item, Results } from "./pricing"
+import { compare, Comparison, Item, Results, Row } from "./pricing"
 import { findRegion } from "./regions"
 import { loadSettings, selectedRegions } from "./store"
+
+export type RegionPrice = { code: string; converted: number }
 
 // An item shown on the home page and in widgets, with the result of its last comparison.
 export type Watch = {
@@ -9,13 +11,17 @@ export type Watch = {
   ids: string[]
   name: string
   home: string
-  lowest: { code: string; converted: number }
+  lowest: RegionPrice
+  // The regions after the lowest, and the reference region. Missing in watches saved by version 1.0.
+  next?: RegionPrice[]
+  reference?: RegionPrice
   // Share saved compared with the reference region. Missing when that region has no price.
   saving?: number
   updatedAt: number
 }
 
 const KEY = "watches"
+const NEXT_REGIONS = 4
 
 export function loadWatches(): Watch[] {
   return Storage.get<Watch[]>(KEY) ?? []
@@ -27,8 +33,19 @@ export const shortName = (app: AppSummary) => app.name.split(/\s*[：:|｜–—
 export const isWatching = (watch: Watch, appId: string, ids: string[]) => watch.app.id === appId && watch.ids.some((id) => ids.includes(id))
 
 export function createWatch(app: AppSummary, item: Pick<Item, "ids" | "name">, comparison: Comparison, home: string): Watch {
-  const { region, converted, difference } = comparison.rows[0]
-  return { app, ids: item.ids, name: item.name, home, lowest: { code: region.code, converted }, saving: difference === undefined ? undefined : -difference, updatedAt: Date.now() }
+  const priceOf = ({ region, converted }: Row): RegionPrice => ({ code: region.code, converted })
+  const [lowest, ...others] = comparison.rows
+  return {
+    app,
+    ids: item.ids,
+    name: item.name,
+    home,
+    lowest: priceOf(lowest),
+    next: others.slice(0, NEXT_REGIONS).map(priceOf),
+    reference: comparison.home && priceOf(comparison.home),
+    saving: lowest.difference === undefined ? undefined : -lowest.difference,
+    updatedAt: Date.now(),
+  }
 }
 
 export function addWatch(watch: Watch): Watch[] {

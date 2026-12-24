@@ -9,7 +9,7 @@
     "en": "Compare app and in-app purchase prices across regions, converted to your currency and sorted from lowest to highest.",
     "zh": "App 与内购比价：查看各地区售价，换算成同一货币后从低到高排列。"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entry": "index.tsx",
   "icon": "chart.bar.fill",
   "color": "rgba(16, 132, 88, 1)",
