@@ -22,6 +22,16 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 2. Open an import link from the table on your iPhone or iPad.<br>在 iPhone 或 iPad 上打开表格中的导入链接。
 3. Review the script and its permissions, then import.<br>查看脚本内容和所需权限后导入。
 
+To paste an address into Scripting instead, use the package itself. The Import links are web pages and only work when opened.
+
+如果要在 Scripting 中手动填写地址，请使用下面的安装包地址。上方的导入链接是网页，只能点开使用。
+
+```text
+https://github.com/fanbuz/oh-my-scripting/releases/latest/download/price-gap.scripting
+https://github.com/fanbuz/oh-my-scripting/releases/latest/download/day-off.scripting
+https://github.com/fanbuz/oh-my-scripting/releases/latest/download/loon-panel-plus.scripting
+```
+
 ## Price Gap | 价差
 
 Compare app and in-app purchase prices across 49 regions, converted to your currency and sorted from lowest to highest.
