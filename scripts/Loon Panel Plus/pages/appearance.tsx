@@ -1,25 +1,22 @@
-import { Button, Circle, ColorPicker, HStack, Image, List, Path, Section, Slider, Spacer, Text, useState, VStack, ZStack } from "scripting"
+import { Button, Circle, ColorPicker, HStack, Image, List, Section, Slider, Spacer, Text, useRef, useState, VStack, ZStack } from "scripting"
 import type { Color } from "scripting"
+import { hasBackdrop, pickBackdrop } from "../backdrop"
 import { ACCENTS, BACKGROUND_NAMES, BACKGROUNDS, Look } from "../settings"
 import { WARNING } from "../theme"
 import { resolveKind } from "../widgets/registry"
 import { AppState, Preview } from "./shared"
 
-// Where the widgets can read it too.
-const photoFolder = () => Path.join(FileManager.appGroupDocumentsDirectory, "loon-panel-plus")
-const photoPath = () => Path.join(photoFolder(), "backdrop.jpg")
-const PHOTO_SIZE = 1200
-
 const NOTES: Record<Look["background"], string> = {
   obsidian: "平时安静克制，出现异常时才亮起琥珀色或红色。",
   system: "随系统的浅色和深色模式变化。",
   color: "文字颜色会自动选择，保证看得清。",
-  photo: "照片保存在这台设备上。",
+  photo: "照片保存在这台设备上，显示在普通桌面小组件中。",
 }
 
 export function AppearancePage({ app }: { app: AppState }) {
   const { look } = app
   const [problem, setProblem] = useState("")
+  const picking = useRef(false)
 
   function update(patch: Partial<Look>) {
     HapticFeedback.selection()
@@ -27,23 +24,20 @@ export function AppearancePage({ app }: { app: AppState }) {
   }
 
   async function pickPhoto() {
+    if (picking.current) return
+    picking.current = true
     setProblem("")
     try {
-      const [photo] = await Photos.pickPhotos(1)
-      if (!photo) return
-      const scale = Math.min(1, PHOTO_SIZE / Math.max(photo.width, photo.height))
-      const smaller = photo.preparingThumbnail({ width: Math.round(photo.width * scale), height: Math.round(photo.height * scale) }) ?? photo
-      const data = smaller.toJPEGData(0.84)
-      if (!data) throw new Error()
-      await FileManager.createDirectory(photoFolder(), true)
-      await FileManager.writeAsData(photoPath(), data)
-      update({ background: "photo", photo: photoPath() })
+      const photo = await pickBackdrop(look.photo)
+      if (photo) update({ background: "photo", photo })
     } catch {
       setProblem("无法读取这张照片，请换一张试试。")
+    } finally {
+      picking.current = false
     }
   }
 
-  const choose = (background: Look["background"]) => (background === "photo" && !look.photo ? void pickPhoto() : update({ background }))
+  const choose = (background: Look["background"]) => (background === "photo" && !hasBackdrop(look.photo) ? void pickPhoto() : update({ background }))
 
   return (
     <List navigationTitle="外观" navigationBarTitleDisplayMode="inline">

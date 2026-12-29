@@ -146,7 +146,7 @@ type RenderOptions = {
 
 export function renderWidget(kind: WidgetKind, family: Family, { look, ...options }: RenderOptions) {
   const isClear = !options.inApp && Boolean(Widget.isTransparentMode || Widget.isBlurMode || Widget.isTransparentBackground)
-  const { height } = (!options.inApp && Widget.displaySize) || WIDGET_SIZE[family]
+  const size = (!options.inApp && Widget.displaySize) || WIDGET_SIZE[family]
   const View = kind.views[family]!
-  return <View ctx={{ ...options, family, innerHeight: height - MARGIN * 2, palette: paletteOf(look, isClear), overview: aggregatePlans(options.plans) }} />
+  return <View ctx={{ ...options, family, size, innerHeight: size.height - MARGIN * 2, palette: paletteOf(look, isClear), overview: aggregatePlans(options.plans) }} />
 }
