@@ -23,7 +23,7 @@ export type Capabilities = {
   mode: boolean
 }
 
-const TOOLS_KEY = "loonplus.tools"
+const TOOLS_KEY = "loonplus.tools.2"
 let serial = 0
 
 export const forgetTools = () => Storage.remove(TOOLS_KEY)
@@ -53,7 +53,7 @@ export function decode(text: string, id: number): any {
 
 function failure(tool: string, message: string): Error {
   if (/retention_disabled|request_enable|request.*disabled|请求记录.*[关未]/i.test(message)) {
-    return new Error("Loon 未开启请求记录，统计项暂不可用")
+    return new Error("Loon 没有开启请求记录")
   }
   if (/unauthori[sz]ed|authentication|invalid.token|鉴权/i.test(message)) {
     return new Error("MCP 密钥鉴权失败，请检查设置")
@@ -129,7 +129,7 @@ export async function discover(force = false): Promise<Tools> {
       const r = await rpc("tools/list", cursor ? { cursor } : {}, 4)
       if (!Array.isArray(r.tools)) throw new Error("缺少工具列表")
       for (const tool of r.tools) {
-        if (!/^loon_(?:policy|mode|flow|set_mode|set_flow|benchmark_node|request_stats|memory|request_top|status|group)/.test(tool.name)) continue
+        if (!/^loon_(?:policy|mode|flow|set_mode|set_flow|benchmark_node|request_stats|request_list|rule_explain|memory|request_top|status|group)/.test(tool.name)) continue
         const fields: Record<string, Input> = {}
         for (const [k, v] of Object.entries(tool.inputSchema?.properties || {})) {
           const spec = v as Input

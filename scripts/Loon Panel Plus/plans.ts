@@ -13,8 +13,6 @@ const KEEP_DAYS = 62
 const SAMPLE_DAYS = 3
 const BULK_COOLDOWN = 30 * 60_000
 
-export const DEFAULT_EVERY = 12
-
 export type PlanRecord = {
   id: string
   name: string
@@ -124,7 +122,7 @@ function daysBetweenIso(a: string, b: string): number {
 
 export function formatMonthDay(ms: number): string {
   const d = new Date(ms)
-  return `${d.getMonth() + 1}/${d.getDate()}`
+  return `${d.getMonth() + 1}月${d.getDate()}日`
 }
 
 function nextResetMs(day: number, now = Date.now()): number {
@@ -373,24 +371,24 @@ function computeRecentRate(samples: SamplePoint[]): { bytes: number; mbps: numbe
 function computeForecast(p: PlanRecord, daily: (number | null)[], deadline: number, word: "重置" | "到期"): Forecast {
   if (p.total <= 0) return { kind: "unlimited", avg: 0, text: "不限流量", short: "不限量" }
   const remain = p.total - p.used
-  if (remain <= 0) return { kind: "out", avg: 0, text: "额度已用尽", short: "已用尽" }
+  if (remain <= 0) return { kind: "out", avg: 0, text: "流量已用完", short: "已用完" }
   const prior = daily.slice(-8, -1).filter((v): v is number => v !== null)
   const pool = prior.length ? prior : daily.slice(-1).filter((v): v is number => v !== null)
-  if (!pool.length) return { kind: "none", avg: 0, text: "继续采样即可预测", short: "采样中" }
+  if (!pool.length) return { kind: "none", avg: 0, text: "记录几天后可预测用量", short: "记录中" }
   const avg = pool.reduce((a, b) => a + b, 0) / pool.length
   if (avg <= 0) {
     return {
       kind: "idle",
       avg: 0,
-      text: deadline ? `近期低消耗 · 够用到 ${formatMonthDay(deadline)} ${word}` : "近期几乎无消耗",
+      text: deadline ? `够用到${formatMonthDay(deadline)}${word}` : "近期几乎没有用量",
       short: "充足",
     }
   }
   const runout = Date.now() + (remain / avg) * DAY
   if (deadline && runout >= deadline) {
-    return { kind: "enough", avg, date: runout, text: `够用到 ${formatMonthDay(deadline)} ${word}`, short: "够用" }
+    return { kind: "enough", avg, date: runout, text: `够用到${formatMonthDay(deadline)}${word}`, short: "够用" }
   }
-  return { kind: "runout", avg, date: runout, text: `预计 ${formatMonthDay(runout)} 用完`, short: `${formatMonthDay(runout)} 用完` }
+  return { kind: "runout", avg, date: runout, text: `预计${formatMonthDay(runout)}用完`, short: `${formatMonthDay(runout)}用完` }
 }
 
 function computeBudget(p: PlanRecord, remain: number, today: number, deadline: number): DailyBudget | null {
@@ -686,7 +684,7 @@ export async function refreshSinglePlan(id: string): Promise<PlanView> {
     stale: false,
     history: mergeHistory(target.history, usage.used, now),
   }
-  saveRawPlans([updated, ...list.filter((p) => p.id !== id)])
+  saveRawPlans(rawPlans().map((p) => (p.id === id ? updated : p)))
   recordSample(id, usage.used, now)
   return toView(updated, readSamples()[id] ?? [])
 }
@@ -752,7 +750,7 @@ export function expiryLabel(p: Pick<PlanView, "expires" | "resetDay" | "deadline
   const days = Math.ceil((p.deadline - Date.now()) / DAY)
   if (days < 0) return "已到期"
   if (days === 0) return `今日${p.deadlineWord}`
-  return `${formatMonthDay(p.deadline)} ${p.deadlineWord} · 剩 ${days} 天`
+  return `${days} 天后${p.deadlineWord}`
 }
 
 // ────────────────────────────────────────────────────────────
@@ -807,7 +805,7 @@ export async function checkPlanAlerts(views: PlanView[], alerts: Alerts): Promis
 }
 
 // ────────────────────────────────────────────────────────────
-// Sample subscriptions for Widget Studio demo mode
+// Made-up subscriptions for widget previews before any are added
 // ────────────────────────────────────────────────────────────
 export function samplePlans(): PlanView[] {
   const G = 1024 ** 3

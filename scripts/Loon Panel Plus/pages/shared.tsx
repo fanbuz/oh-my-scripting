@@ -1,12 +1,11 @@
-import { VStack, ZStack } from "scripting"
-import { LoonData } from "../loon"
-import { PlanView } from "../plans"
-import { Family, Look, Prefs } from "../settings"
-import { renderWidget, StyleDef } from "../widgets/registry"
+import { VStack } from "scripting"
+import { cachedActivity, sampleActivity } from "../activity"
+import { LoonData, sampleLoon } from "../loon"
+import { PlanView, samplePlans } from "../plans"
+import { Family, Look, Prefs, WIDGET_SIZE } from "../settings"
+import { renderWidget, WidgetKind } from "../widgets/registry"
 
-export type TabKey = 0 | 1 | 2 | 3
-
-export type SharedApp = {
+export type AppState = {
   loon: LoonData | null
   loonErr: string
   plans: PlanView[]
@@ -14,60 +13,46 @@ export type SharedApp = {
   look: Look
   busy: boolean
   toast: string
-  notify: (msg: string) => void
+  notify: (message: string) => void
   clearToast: () => void
-  reload: (opts?: { group?: string; probe?: boolean; syncPlans?: boolean }) => Promise<void>
+  reload: (options?: { group?: string; probe?: boolean; syncPlans?: boolean }) => Promise<void>
   updatePrefs: (patch: Partial<Prefs>) => void
   updateLook: (patch: Partial<Look>) => void
-  refreshPlansState: () => void
-  switchLoonMode: (mode: number) => Promise<void>
-  switchLoonMember: (group: string, node: string) => Promise<void>
-  benchmarkNode: (node: string) => Promise<void>
-  jumpTab: (tab: TabKey) => void
+  refreshPlans: () => void
+  switchMode: (mode: number) => Promise<void>
+  switchMember: (group: string, node: string) => Promise<void>
+  test: (node: string) => Promise<void>
   closeButton: any
 }
 
-export const PREVIEW_BOX: Record<Family, { width: number; height: number }> = {
-  systemSmall: { width: 158, height: 158 },
-  systemMedium: { width: 338, height: 158 },
-  systemLarge: { width: 338, height: 354 },
-  accessoryCircular: { width: 76, height: 76 },
-  accessoryRectangular: { width: 172, height: 76 },
-  accessoryInline: { width: 186, height: 34 },
+export const toastOf = ({ toast, clearToast }: AppState) => ({
+  isPresented: Boolean(toast),
+  onChanged: (isPresented: boolean) => {
+    if (!isPresented) clearToast()
+  },
+  message: toast,
+})
+
+// Real requests only once there are some.
+const previewActivity = () => {
+  const activity = cachedActivity()
+  return activity?.hits.length ? activity : sampleActivity()
 }
 
-export function WidgetPreviewBox({
-  style,
-  family,
-  loon,
-  plans,
-  look,
-  prefs,
-  scale = 1,
-}: {
-  style: StyleDef
-  family: Family
-  loon: LoonData | null
-  plans: PlanView[]
-  look: Look
-  prefs: Prefs
-  scale?: number
-}) {
-  const box = PREVIEW_BOX[family]
-  const rendered = renderWidget(style, family, {
-    inApp: true,
-    loon,
-    loonErr: "",
-    plans,
-    look,
-    prefs,
-    note: null,
-  })
+/** The real widget, with made-up data until there is some. */
+export function Preview({ app, kind, family }: { app: AppState; kind: WidgetKind; family: Family }) {
   return (
-    <ZStack frame={{ width: Math.round(box.width * scale), height: Math.round(box.height * scale) }}>
-      <VStack frame={{ width: box.width, height: box.height }} scaleEffect={scale}>
-        {rendered}
-      </VStack>
-    </ZStack>
+    <VStack frame={WIDGET_SIZE[family]} accessibilityHidden>
+      {renderWidget(kind, family, {
+        inApp: true,
+        loon: app.loon ?? sampleLoon(),
+        loonErr: "",
+        activity: previewActivity(),
+        plans: app.plans.length ? app.plans : samplePlans(),
+        look: app.look,
+        prefs: app.prefs,
+        note: null,
+      })}
+    </VStack>
   )
 }

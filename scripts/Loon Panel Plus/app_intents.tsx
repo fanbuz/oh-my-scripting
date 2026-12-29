@@ -1,12 +1,10 @@
 import { AppIntentManager, AppIntentProtocol, ControlWidget, Widget } from "scripting"
 import {
   clearActionNote,
-  getGroupPage,
   getPickerPage,
   getWidgetFocus,
   markForceRefresh,
   modeLabel,
-  setGroupPage,
   setPickerPage,
   setWidgetFocus,
   switchChain,
@@ -40,7 +38,7 @@ export const TestNodeIntent = AppIntentManager.register<{ node?: string }>({
       const next = node ? await testNode(node) : await testCurrent()
       const target = node || Object.keys(next.nodes)[0]
       const res = target ? next.nodes[target] : undefined
-      writeActionNote(res?.ok ? `测速 ${res.ms} ms` : "节点超时", Boolean(res?.ok))
+      writeActionNote(res?.ok ? `延迟 ${res.ms} ms` : "节点超时", Boolean(res?.ok))
     } catch (e) {
       writeActionNote(errorMessage(e), false)
     }
@@ -56,7 +54,7 @@ export const SwitchModeIntent = AppIntentManager.register<{ mode: number }>({
     clearActionNote()
     try {
       await switchMode(mode)
-      writeActionNote(`已切至${modeLabel(mode)}`, true)
+      writeActionNote(`已切换到${modeLabel(mode)}`, true)
     } catch (e) {
       writeActionNote(errorMessage(e), false)
     }
@@ -93,7 +91,7 @@ export const SwitchRouteIntent = AppIntentManager.register<{ group: string; node
         await switchMember(group, node)
       }
       setWidgetFocus(null)
-      writeActionNote(`已切至 ${node}`, true)
+      writeActionNote(`已切换到 ${node}`, true)
     } catch (e) {
       writeActionNote(errorMessage(e), false)
     }
@@ -102,7 +100,7 @@ export const SwitchRouteIntent = AppIntentManager.register<{ group: string; node
 })
 
 export const WidgetNavIntent = AppIntentManager.register<{
-  op: "open" | "close" | "enter" | "leave" | "groupPage" | "pickPage"
+  op: "open" | "close" | "enter" | "leave" | "pickPage"
   group?: string
   size?: string
   step?: number
@@ -129,8 +127,6 @@ export const WidgetNavIntent = AppIntentManager.register<{
       } else {
         setWidgetFocus(null)
       }
-    } else if (op === "groupPage") {
-      setGroupPage(Math.max(0, getGroupPage() + (step ?? 1)))
     } else if (op === "pickPage") {
       setPickerPage(Math.max(0, getPickerPage() + (step ?? 1)))
     }

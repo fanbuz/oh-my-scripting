@@ -54,17 +54,21 @@ Do you work tomorrow? See the answer at a glance, including China mainland publi
 
 ## Loon Panel Plus | Loon 面板 Plus
 
-An atmospheric Loon MCP dashboard with live telemetry, in-widget policy switching, multi-subscription tracking, 18 Home and Lock Screen widget styles, 6 curated themes plus custom photo backdrops, and Control Center actions.
+An instrument panel for Loon: see how fast your route is, switch nodes from the Home Screen, and know how much data you have left.
 
-清透遥测风格的 Loon 本机 MCP 面板，集成实时引擎遥测、桌面原地切换策略组、多订阅用量分析、18 款桌面与锁屏小组件、6 套精选主题与自定义相册壁纸，并支持控制中心快捷按钮与开关。
+Loon 的仪表盘：一眼看清线路快慢，在桌面直接切换节点，随时知道流量还剩多少。
 
-- **Guided connection & capability matrix.** Enable **local MCP** in Loon, open **工坊 → 本机 MCP 连接与权限**, enter your port (default `9270`) and Keychain-stored key, then probe live permissions across status, policies, traffic stats, memory, benchmarking, and switching.<br>**引导式连接与权限矩阵。** 在 Loon 中开启**本机 MCP**，进入「工坊 → 本机 MCP 连接与权限」填写端口（默认 `9270`）与密钥并一键探测权限。面板绝不自动开启请求记录，未授权操作自动降级为只读。
-- **Visual widget & theme studio.** Preview all 6 sizes with live or demo data in **工坊**, choose from 6 adaptive themes (冰川、沧海、曜石、晨岚、鸢尾、素净) or a custom solid/photo backdrop, and set a per-size default with one-tap parameter copy. Supports iOS transparent/tinted widgets (`isClear`).<br>**小组件与主题工坊。** 在「工坊」用真实或演示数据实时预览小/中/大号与锁屏样式，挑选 6 套自适应双色主题或自定义相册壁纸，一键设为默认并复制参数（如 `中·驾驶舱`、`cockpit`、`routes`、`matrix`、`trend`、`command`；兼容旧版 `overview`/`lines`/`traffic`/`plan`）。
-- **Route control & smart subscriptions.** Pin and reorder favorite policy groups, benchmark nodes on demand, track a single policy's traffic, and add subscriptions via HTTPS URL, manual entry, or batch clipboard import (Loon `[Remote Proxy]`, Clash/Stash `proxy-providers` YAML, or plain links). Export and restore non-secret preferences as JSON.<br>**线路掌控与多格式订阅。** 支持常用策略置顶排序、按需单节点测速与历史波形、单策略流量追踪，以及链接 / 手动 / 批量粘贴导入订阅与无密钥配置档备份恢复。
+- **Dark cockpit.** Borrowed from aircraft: while all is well the dials stay black and white, and only a slow node or a low balance lights up. The dial shows latency like a tachometer and remaining data like a fuel gauge.<br>**暗舱原则。** 借鉴飞机座舱：一切正常时表盘只有黑白，节点变慢或流量不足时才会亮起。表盘像转速表一样显示延迟，像油表一样显示余量。
+- **Overview, the default.** Downloads, uploads, latency, memory and the mode, with up to four policy groups. There are usually too many groups to show, so your favorites come first and the ones used most recently fill the rest. Choose and order them yourself in **设置 → 显示的策略组**, where the automatic filling can be turned off. Tap a group to switch its node.<br>**总览（默认）。** 下载、上传、延迟、内存和模式，加上最多四个策略组。策略组通常太多，所以先显示常用的，再补上最近在用的。在「设置 → 显示的策略组」中可以自己挑选、排序，也可以关闭自动补位。轻点一组即可切换节点。
+- **Eight simple widgets, one question each.** Route, Policies, Nodes, Mode, Traffic, Balance, Plans and Today, in the sizes that suit them, on the Home Screen and Lock Screen. Tap the dial to test again, or a policy group to switch it in place. To place several, enter a name such as `余量` as the widget's parameter.<br>**八种简洁的小组件，各答一个问题。** 线路、策略组、节点、模式、流量、余量、订阅、今天，提供各自适合的桌面和锁屏尺寸。轻点表盘重新测速，轻点策略组就地切换节点。想放多个时，在小组件参数中填写名称，例如 `余量`。
+- **Two dense ones.** Cockpit puts two dials, traffic, the mode and recent requests on one panel. Rules shows which rule each recent request matched and where it went. Recent requests and recently used groups need request recording, which you turn on in Loon and allow for MCP; this script never turns it on. Without it, Cockpit shows policy groups instead. The domains shown are visible to anyone who sees your Home Screen.<br>**两种信息更密的。** 「座舱」把双表盘、流量、模式和最近的请求放在一块面板上。「规则」显示最近每个请求命中了哪条规则、走了哪个节点。最近的请求和最近在用的策略组，需要您在 Loon 中开始记录，并允许 MCP 读取，本脚本不会代为开启；没有记录时，「座舱」改为显示策略组。显示的域名会被看到您桌面的人看到。
+- **Obsidian, or your own.** The default is a neutral black stone. You can also follow the system's light and dark modes, or choose a color or photo.<br>**曜石质感，也可自定。** 默认是中性的黑色石面，也可以跟随系统的浅色和深色模式，或换成纯色、照片。
+- **Subscriptions.** Add them by HTTPS link, by hand, or from a Loon, Clash or Stash configuration. See daily usage, a forecast of when data runs out, and optional notifications.<br>**订阅用量。** 通过 HTTPS 链接、手动填写或从 Loon、Clash、Stash 配置导入。可以查看每天的用量、预计用完的日期，并按需开启通知。
+- **Setup.** Turn on the local MCP service in Loon's settings, then open **设置 → 连接** and enter the port (`9270` by default) and key. Anything Loon doesn't allow is shown as unavailable.<br>**连接。** 在 Loon 的设置中开启本机 MCP，再到「设置 → 连接」填入端口（默认 `9270`）和密钥。Loon 没有开放的能力会标为未开放。
 
-**Privacy.** The MCP key and HTTPS subscription URLs stay strictly in Keychain and are never included in exported JSON profiles. Manual subscriptions are never contacted in the background; automatic plans follow your chosen interval.
+**Privacy.** Loon’s icon is read once from the App Store and kept on the device. Recent requests are kept on the device only and are never copied with your settings. The MCP key and HTTPS subscription URLs stay strictly in Keychain and are never included in copied settings. Manual subscriptions are never contacted in the background; automatic plans follow your chosen interval.
 
-**隐私。** MCP 密钥与 HTTPS 订阅链接仅保存在 iOS 钥匙串中，不会写入普通配置或导出的 JSON 备份。手动订阅绝不后台联网，自动订阅严格按设定间隔刷新。
+**隐私。** Loon 的图标从 App Store 读取一次后保存在设备上。最近的请求只保存在这台设备上，不会随设置一起拷贝。MCP 密钥与 HTTPS 订阅链接仅保存在 iOS 钥匙串中，不会写入普通配置或拷贝的设置。手动订阅绝不后台联网，自动订阅严格按设定间隔刷新。
 
 **Acknowledgements · 致谢** — [Stash Panel v1.1.7 by your98k](https://github.com/your98k/Stash-Panel/blob/ddc655bc02d6a2c88ff2dc917d5746077ec66381/panels/stash-panel/README.md) inspired the design. Its stated terms are personal learning and use only. No open-source license was identified for that version. MIT covers our independent implementation only.<br>感谢 **your98k 的 Stash Panel** 提供设计参考。原作者声明「仅供个人学习与自用。」该版本未标明开源许可证。本仓库的 MIT 许可仅适用于独立实现的原创内容。[Full notice · 完整致谢与许可](scripts/Loon%20Panel%20Plus/NOTICE.md)
 

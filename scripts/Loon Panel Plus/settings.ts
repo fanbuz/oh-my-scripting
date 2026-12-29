@@ -1,7 +1,5 @@
 import type { Color } from "scripting"
 
-export type ThemeId = "glacier" | "tide" | "obsidian" | "dawn" | "iris" | "system" | "custom"
-export type SurfaceStyle = "glass" | "minimal"
 export type Family =
   | "systemSmall"
   | "systemMedium"
@@ -9,6 +7,16 @@ export type Family =
   | "accessoryCircular"
   | "accessoryRectangular"
   | "accessoryInline"
+
+/** On most iPhones. The largest and smallest differ by about 10 points. */
+export const WIDGET_SIZE: Record<Family, { width: number; height: number }> = {
+  systemSmall: { width: 158, height: 158 },
+  systemMedium: { width: 338, height: 158 },
+  systemLarge: { width: 338, height: 354 },
+  accessoryCircular: { width: 72, height: 72 },
+  accessoryRectangular: { width: 184, height: 84 },
+  accessoryInline: { width: 260, height: 36 },
+}
 
 export type Alerts = {
   usage: boolean
@@ -20,24 +28,22 @@ export type Prefs = {
   port: number
   main: string
   groups: string[]
+  /** Whether widgets fill the places left with other groups. */
+  fillGroups: boolean
   monitor: string
   refresh: 15 | 30 | 60 | 120
   confirmSwitch: boolean
   alerts: Alerts
-  /** Retained for v1 compatibility when widget parameter is omitted */
-  style?: string
 }
 
 export type Look = {
-  theme: ThemeId
-  surface: SurfaceStyle
-  bgType: "color" | "image"
+  background: "obsidian" | "system" | "color" | "photo"
+  /** Used with the system background. The others are drawn in one ink. */
+  accent: Color
   color: Color
-  image: string
+  photo: string
   blur: number
   dim: number
-  accent: Color
-  text: "auto" | "light" | "dark"
 }
 
 export type WidgetDefaults = Record<Family, string>
@@ -46,6 +52,7 @@ export const DEFAULT_PREFS: Prefs = {
   port: 9270,
   main: "",
   groups: [],
+  fillGroups: true,
   monitor: "",
   refresh: 30,
   confirmSwitch: true,
@@ -53,53 +60,43 @@ export const DEFAULT_PREFS: Prefs = {
 }
 
 export const DEFAULT_LOOK: Look = {
-  theme: "glacier",
-  surface: "glass",
-  bgType: "color",
-  color: "#111A2B",
-  image: "",
+  background: "obsidian",
+  accent: "systemBlue",
+  color: "#1F5FBF",
+  photo: "",
   blur: 8,
-  dim: 0.32,
-  accent: "#0B6BCB",
-  text: "auto",
+  dim: 0.3,
 }
 
 export const DEFAULT_WIDGETS: WidgetDefaults = {
-  systemSmall: "telemetry",
-  systemMedium: "cockpit",
-  systemLarge: "command",
-  accessoryCircular: "lock_quota",
-  accessoryRectangular: "lock_quota",
-  accessoryInline: "lock_quota",
+  systemSmall: "overview",
+  systemMedium: "overview",
+  systemLarge: "overview",
+  accessoryCircular: "usage",
+  accessoryRectangular: "usage",
+  accessoryInline: "usage",
 }
 
-export const FAMILY_LABELS: Record<Family, string> = {
-  systemSmall: "小号",
-  systemMedium: "中号",
-  systemLarge: "大号",
-  accessoryCircular: "锁屏圆形",
-  accessoryRectangular: "锁屏长条",
-  accessoryInline: "锁屏单行",
-}
+export const BACKGROUND_NAMES: Record<Look["background"], string> = { obsidian: "曜石", system: "跟随系统", color: "纯色", photo: "照片" }
 
-export const CUSTOM_BG_SWATCHES: Color[] = [
-  "#101926",
-  "#0D2224",
-  "#18152B",
-  "#261C15",
-  "#1C1E24",
-  "#EEF4FB",
-  "#EDF7F5",
-  "#FBF4EA",
+export const ACCENTS: { color: Color; name: string }[] = [
+  { color: "systemBlue", name: "蓝色" },
+  { color: "systemIndigo", name: "靛蓝" },
+  { color: "systemPurple", name: "紫色" },
+  { color: "systemPink", name: "粉色" },
+  { color: "systemOrange", name: "橙色" },
+  { color: "systemGreen", name: "绿色" },
+  { color: "systemTeal", name: "蓝绿" },
 ]
 
-export const CUSTOM_ACCENT_SWATCHES: Color[] = [
-  "#0B6BCB",
-  "#0E8A7E",
-  "#5E5CE6",
-  "#D96B27",
-  "#2E9E5B",
-  "#E0486A",
+// Deep enough for white text to stay readable.
+export const BACKGROUNDS: { color: Color; name: string }[] = [
+  { color: "#1F5FBF", name: "蓝色" },
+  { color: "#4B48B5", name: "靛蓝" },
+  { color: "#8A3C8F", name: "紫色" },
+  { color: "#A8443A", name: "红色" },
+  { color: "#8F5A1E", name: "棕色" },
+  { color: "#1F7048", name: "绿色" },
 ]
 
 const PREFS_KEY = "loonplus.prefs"
@@ -107,7 +104,6 @@ const LOOK_KEY = "loonplus.look"
 const DEFAULTS_KEY = "loonplus.defaults"
 const SECRET_KEY = "loonplus.mcp"
 
-const VALID_THEMES: ThemeId[] = ["glacier", "tide", "obsidian", "dawn", "iris", "system", "custom"]
 const VALID_REFRESH = [15, 30, 60, 120] as const
 
 function readRecord<T extends Record<string, unknown>>(key: string): Partial<T> | null {
@@ -139,11 +135,11 @@ export function getPrefs(): Prefs {
     port,
     main: typeof saved.main === "string" ? saved.main : "",
     groups,
+    fillGroups: typeof saved.fillGroups === "boolean" ? saved.fillGroups : DEFAULT_PREFS.fillGroups,
     monitor: typeof saved.monitor === "string" ? saved.monitor : "",
     refresh,
     confirmSwitch: typeof saved.confirmSwitch === "boolean" ? saved.confirmSwitch : DEFAULT_PREFS.confirmSwitch,
     alerts,
-    style: typeof saved.style === "string" ? saved.style : undefined,
   }
 }
 
@@ -162,20 +158,36 @@ export function patchPrefs(patch: Partial<Prefs>): Prefs {
   return savePrefs(next)
 }
 
-export function getLook(): Look {
-  const saved = readRecord<Look>(LOOK_KEY)
-  if (!saved) return { ...DEFAULT_LOOK }
+// Looks saved before the redesign had a theme instead. Only a color or photo of the user's own is worth keeping.
+function upgradeLook(saved: Record<string, unknown>): Record<string, unknown> {
+  if (saved.background || saved.theme !== "custom") return saved
+  const { bgType, image, color, blur, dim } = saved
+  return bgType === "image" && image ? { background: "photo", photo: image, blur, dim } : { background: "color", color }
+}
+
+const clamp = (value: unknown, max: number, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(max, value)) : fallback
+
+const isHex = (value: unknown): value is Color => typeof value === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)
+// The color picker may return either format.
+const isColor = (value: unknown): value is Color => isHex(value) || (typeof value === "string" && /^rgba?\([\d\s.,]+\)$/i.test(value))
+
+function toLook(raw: Record<string, unknown>): Look {
+  const saved = upgradeLook(raw)
+  const photo = typeof saved.photo === "string" ? saved.photo : ""
+  const isValid = saved.background === "system" || saved.background === "color" || (saved.background === "photo" && photo)
   return {
-    theme: VALID_THEMES.includes(saved.theme as ThemeId) ? (saved.theme as ThemeId) : DEFAULT_LOOK.theme,
-    surface: saved.surface === "minimal" ? "minimal" : "glass",
-    bgType: saved.bgType === "image" ? "image" : "color",
-    color: typeof saved.color === "string" && saved.color ? saved.color : DEFAULT_LOOK.color,
-    image: typeof saved.image === "string" ? saved.image : "",
-    blur: typeof saved.blur === "number" && Number.isFinite(saved.blur) ? Math.max(0, Math.min(24, saved.blur)) : DEFAULT_LOOK.blur,
-    dim: typeof saved.dim === "number" && Number.isFinite(saved.dim) ? Math.max(0, Math.min(0.75, saved.dim)) : DEFAULT_LOOK.dim,
-    accent: typeof saved.accent === "string" && saved.accent ? saved.accent : DEFAULT_LOOK.accent,
-    text: saved.text === "light" || saved.text === "dark" ? saved.text : "auto",
+    background: isValid ? (saved.background as Look["background"]) : "obsidian",
+    accent: ACCENTS.find((option) => option.color === saved.accent)?.color ?? DEFAULT_LOOK.accent,
+    color: isColor(saved.color) ? saved.color : DEFAULT_LOOK.color,
+    photo,
+    blur: clamp(saved.blur, 24, DEFAULT_LOOK.blur),
+    dim: clamp(saved.dim, 0.7, DEFAULT_LOOK.dim),
   }
+}
+
+export function getLook(): Look {
+  return toLook(readRecord<Record<string, unknown>>(LOOK_KEY) ?? {})
 }
 
 export function saveLook(next: Look): Look {
@@ -221,18 +233,17 @@ export function saveSecret(value: string): void {
 type ExportedProfile = {
   schema: 1
   app: "loon-panel-plus"
-  prefs: Omit<Prefs, "style">
-  look: Omit<Look, "image">
+  prefs: Prefs
+  look: Omit<Look, "photo">
   defaults: WidgetDefaults
 }
 
 export function exportConfigProfile(): string {
-  const { style: _legacy, ...prefs } = getPrefs()
-  const { image: _localPhoto, ...look } = getLook()
+  const { photo: _localPhoto, ...look } = getLook()
   const profile: ExportedProfile = {
     schema: 1,
     app: "loon-panel-plus",
-    prefs,
+    prefs: getPrefs(),
     look,
     defaults: getWidgetDefaults(),
   }
@@ -244,11 +255,11 @@ export function importConfigProfile(raw: string): { prefs: Prefs; look: Look; de
   try {
     parsed = JSON.parse(raw.trim())
   } catch {
-    throw new Error("剪贴板内容不是有效的 JSON 配置")
+    throw new Error("剪贴板里没有 Loon 面板 Plus 的设置")
   }
-  if (!parsed || typeof parsed !== "object") throw new Error("配置格式无效")
+  if (!parsed || typeof parsed !== "object") throw new Error("剪贴板里没有 Loon 面板 Plus 的设置")
   const obj = parsed as Record<string, unknown>
-  if (obj.app !== "loon-panel-plus" || obj.schema !== 1) throw new Error("未识别到有效的 Loon Panel Plus 配置档")
+  if (obj.app !== "loon-panel-plus" || obj.schema !== 1) throw new Error("剪贴板里没有 Loon 面板 Plus 的设置")
 
   const pIn = (obj.prefs && typeof obj.prefs === "object" ? obj.prefs : {}) as Partial<Prefs>
   if (pIn.port !== undefined && (!Number.isInteger(pIn.port) || pIn.port < 1 || pIn.port > 65535)) {
@@ -258,6 +269,7 @@ export function importConfigProfile(raw: string): { prefs: Prefs; look: Look; de
     port: pIn.port ?? DEFAULT_PREFS.port,
     main: typeof pIn.main === "string" ? pIn.main.trim() : "",
     groups: Array.isArray(pIn.groups) ? pIn.groups.filter((g): g is string => typeof g === "string" && !!g.trim()).slice(0, 40) : [],
+    fillGroups: typeof pIn.fillGroups === "boolean" ? pIn.fillGroups : DEFAULT_PREFS.fillGroups,
     monitor: typeof pIn.monitor === "string" ? pIn.monitor.trim() : "",
     refresh: VALID_REFRESH.includes(pIn.refresh as 15 | 30 | 60 | 120) ? (pIn.refresh as 15 | 30 | 60 | 120) : DEFAULT_PREFS.refresh,
     confirmSwitch: typeof pIn.confirmSwitch === "boolean" ? pIn.confirmSwitch : DEFAULT_PREFS.confirmSwitch,
@@ -268,19 +280,9 @@ export function importConfigProfile(raw: string): { prefs: Prefs; look: Look; de
     },
   })
 
-  const lIn = (obj.look && typeof obj.look === "object" ? obj.look : {}) as Partial<Look>
-  const safeHex = (v: unknown, fallback: Color): Color =>
-    typeof v === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim()) ? v.trim() : fallback
-  const nextLook = patchLook({
-    theme: VALID_THEMES.includes(lIn.theme as ThemeId) ? (lIn.theme as ThemeId) : DEFAULT_LOOK.theme,
-    surface: lIn.surface === "minimal" ? "minimal" : "glass",
-    bgType: "color",
-    color: safeHex(lIn.color, DEFAULT_LOOK.color),
-    blur: typeof lIn.blur === "number" && Number.isFinite(lIn.blur) ? Math.max(0, Math.min(24, lIn.blur)) : DEFAULT_LOOK.blur,
-    dim: typeof lIn.dim === "number" && Number.isFinite(lIn.dim) ? Math.max(0, Math.min(0.75, lIn.dim)) : DEFAULT_LOOK.dim,
-    accent: safeHex(lIn.accent, DEFAULT_LOOK.accent),
-    text: lIn.text === "light" || lIn.text === "dark" ? lIn.text : "auto",
-  })
+  // Photos stay on this device, so an imported look never has one.
+  const lIn = (obj.look && typeof obj.look === "object" ? obj.look : {}) as Record<string, unknown>
+  const nextLook = saveLook(toLook({ ...lIn, photo: "", image: "" }))
 
   const dIn = (obj.defaults && typeof obj.defaults === "object" ? obj.defaults : {}) as Partial<WidgetDefaults>
   const currentDefaults = getWidgetDefaults()
@@ -314,7 +316,7 @@ export function fmtTime(t: number, withDate = false): string {
   const d = new Date(t)
   const pad = (v: number) => String(v).padStart(2, "0")
   const clock = `${pad(d.getHours())}:${pad(d.getMinutes())}`
-  return withDate ? `${d.getMonth() + 1}/${d.getDate()} ${clock}` : clock
+  return withDate ? `${d.getMonth() + 1}月${d.getDate()}日 ${clock}` : clock
 }
 
 export function fmtAgo(t: number): string {
@@ -323,7 +325,7 @@ export function fmtAgo(t: number): string {
   if (diffMin < 60) return `${diffMin} 分钟前`
   if (diffMin < 60 * 24) return `${Math.round(diffMin / 60)} 小时前`
   const d = new Date(t)
-  return `${d.getMonth() + 1}/${d.getDate()}`
+  return `${d.getMonth() + 1}月${d.getDate()}日`
 }
 
 export function cleanNodeName(name: string): string {

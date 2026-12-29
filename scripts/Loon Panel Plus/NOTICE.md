@@ -12,9 +12,17 @@
 
 [上游仓库说明](https://github.com/your98k/Stash-Panel/blob/ddc655bc02d6a2c88ff2dc917d5746077ec66381/README.md)亦写明「本仓库所有面板仅供个人学习、研究与自用。」在该版本未找到明确授予再分发权的开源许可证，请以原作者发布的条款为准。
 
+## Loon 图标
+
+Loon 的名称与图标归 Loon Lab Limited 所有。本仓库不收录该图标，脚本首次运行时从 App Store 读取并仅保存在用户设备上。本项目与 Loon Lab Limited 无关联。
+
 ## 本项目许可
 
-Loon Panel Plus 由 Fanbuz 围绕 Loon 本机 MCP 与 Scripting 原生能力完全独立设计与实现，包含原创的视觉主题体系、组件架构、权限诊断与配置交互。此目录及导入包均未收录 Stash Panel 的源码、图标、图片或安装包。随附的 [MIT 许可证](LICENSE) 仅适用于本项目原创代码，不改变上游条款。
+Loon Panel Plus 由 Fanbuz 围绕 Loon 本机 MCP 与 Scripting 原生能力完全独立设计与实现，包含原创的视觉设计、组件架构与配置交互。此目录及导入包均未收录 Stash Panel 的源码、图标、图片或安装包。随附的 [MIT 许可证](LICENSE) 仅适用于本项目原创代码，不改变上游条款。
+
+## Loon icon
+
+The Loon name and icon belong to Loon Lab Limited. The icon is not included in this repository. The script reads it from the App Store on first run and keeps it only on the user's device. This project is not affiliated with Loon Lab Limited.
 
 ## Acknowledgements and terms
 

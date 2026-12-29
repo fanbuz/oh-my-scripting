@@ -2,8 +2,8 @@ import { Link, List, Section, Text } from "scripting"
 
 export function About() {
   return (
-    <List navigationTitle="致谢与许可" navigationBarTitleDisplayMode="inline">
-      <Section header={<Text>设计灵感致谢 · Stash Panel v1.1.7</Text>}>
+    <List navigationTitle="关于" navigationBarTitleDisplayMode="inline">
+      <Section header={<Text>致谢 · Stash Panel v1.1.7</Text>}>
         <Text>
           感谢 your98k 的 Stash Panel。它将多尺寸桌面小组件、策略组管理与订阅用量分析整合在同一面板中的思路，为本项目提供了宝贵启发。上游源码亦将部分小组件布局与订阅历史算法思路致谢于 MaYIHEI。
         </Text>

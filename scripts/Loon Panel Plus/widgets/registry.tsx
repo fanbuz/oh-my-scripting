@@ -1,323 +1,152 @@
 import { Widget } from "scripting"
+import { Activity } from "../activity"
 import { ActionNote, LoonData } from "../loon"
 import { aggregatePlans, PlanView } from "../plans"
-import { DEFAULT_WIDGETS, Family, getWidgetDefaults, Look, Prefs } from "../settings"
-import { resolveTheme } from "../theme"
-import { LockLatencyCircular, LockLatencyRect, LockQuotaCircular, LockQuotaInline, LockQuotaRect, LockTrafficCircular, LockTrafficInline, LockTrafficRect } from "./lock"
-import { WidgetCtx, WidgetSize } from "./primitives"
-import { RanksMediumWidget, RoutesMatrixWidget, SwitcherMatrixWidget } from "./routes"
-import { CockpitWidget, CommandLargeWidget, ModesSmallWidget, PulseSmallWidget, TelemetrySmallWidget, TrafficEngineWidget } from "./telemetry"
-import { CalendarLargeWidget, CountdownSmallWidget, MultiPlansMediumWidget, MultiPlansSmallWidget, RingSmallWidget, TodaySmallWidget, TrendMediumWidget } from "./usage"
+import { DEFAULT_WIDGETS, Family, getWidgetDefaults, Look, Prefs, WIDGET_SIZE } from "../settings"
+import { paletteOf } from "../theme"
+import { DeckLarge, DeckMedium, DeckSmall, Rules } from "./deck"
+import { MARGIN, WidgetView } from "./frame"
+import { RouteLock, TrafficLock, UsageLock } from "./lock"
+import { OverviewLarge, OverviewMedium, OverviewSmall } from "./overview"
+import { Nodes, Policies } from "./policies"
+import { ModeSmall, RouteLarge, RouteMedium, RouteSmall, TrafficMedium, TrafficSmall } from "./route"
+import { PlansMedium, TodaySmall, UsageLarge, UsageMedium, UsageSmall } from "./usage"
 
-type StyleView = (props: { ctx: WidgetCtx }) => any
-
-export type StyleCategory = "telemetry" | "routes" | "usage" | "lock"
-
-export type StyleDef = {
+export type WidgetKind = {
   id: string
   name: string
-  icon: string
-  category: StyleCategory
-  desc: string
+  about: string
   needsLoon: boolean
-  needsPlans: boolean
-  views: Partial<Record<Family, StyleView>>
+  needsActivity?: boolean
+  views: Partial<Record<Family, WidgetView>>
+  /** Names from before the redesign, so that widgets already on the Home Screen keep working. */
+  formerly: string[]
 }
 
-export const STYLES: StyleDef[] = [
-  // Telemetry / Engine
+export const KINDS: WidgetKind[] = [
   {
-    id: "cockpit",
-    name: "驾驶舱",
-    icon: "gauge.with.dots.needle.67percent",
-    category: "telemetry",
-    desc: "招牌遥测视图：累计上下行双栏大数字、延迟、内存占比、关注策略或活跃连接、模式快切与订阅余量一屏总览。",
+    id: "overview",
+    name: "总览",
+    about: "流量、延迟，和最近在用的策略组。轻点策略组切换节点。",
     needsLoon: true,
-    needsPlans: false,
-    views: { systemMedium: CockpitWidget },
+    needsActivity: true,
+    views: { systemSmall: OverviewSmall, systemMedium: OverviewMedium, systemLarge: OverviewLarge },
+    formerly: [],
   },
   {
-    id: "telemetry",
-    name: "引擎四宫格",
-    icon: "square.grid.2x2.fill",
-    category: "telemetry",
-    desc: "小号通透四宫格：延迟、累计下载、内存或关注策略流量、活跃连接，轻点右上胶囊即可切换运行模式。",
+    id: "route",
+    name: "线路",
+    about: "当前节点和延迟。轻点表盘重新测速。",
     needsLoon: true,
-    needsPlans: false,
-    views: { systemSmall: TelemetrySmallWidget },
+    views: { systemSmall: RouteSmall, systemMedium: RouteMedium, systemLarge: RouteLarge, accessoryCircular: RouteLock, accessoryRectangular: RouteLock, accessoryInline: RouteLock },
+    formerly: ["telemetry", "引擎四宫格", "pulse", "线路脉搏", "lock_latency", "锁屏延迟", "overview", "lines"],
   },
   {
-    id: "pulse",
-    name: "线路脉搏",
-    icon: "waveform.path.ecg",
-    category: "telemetry",
-    desc: "聚焦主策略当前出口节点，呈现大字延迟读数、历史趋势柱或一键测速与可用率。",
+    id: "deck",
+    name: "座舱",
+    about: "线路、余量、流量和最近命中的规则，都在一块面板上。",
     needsLoon: true,
-    needsPlans: false,
-    views: { systemSmall: PulseSmallWidget },
+    needsActivity: true,
+    views: { systemSmall: DeckSmall, systemMedium: DeckMedium, systemLarge: DeckLarge },
+    formerly: ["cockpit", "驾驶舱", "command", "全景中枢"],
   },
   {
-    id: "modes",
-    name: "模式快切",
-    icon: "slider.horizontal.3",
-    category: "telemetry",
-    desc: "直连、自动分流、全局代理三枚独立触控卡片，在桌面直接切换 Loon 运行模式。",
+    id: "rules",
+    name: "规则",
+    about: "最近的请求命中了哪条规则，走了哪个节点。",
     needsLoon: true,
-    needsPlans: false,
-    views: { systemSmall: ModesSmallWidget },
+    needsActivity: true,
+    views: { systemSmall: Rules, systemMedium: Rules, systemLarge: Rules },
+    formerly: [],
+  },
+  {
+    id: "policies",
+    name: "策略组",
+    about: "常用策略组。轻点一组，直接在桌面切换节点。",
+    needsLoon: true,
+    views: { systemMedium: Policies, systemLarge: Policies },
+    formerly: ["routes", "策略矩阵", "matrix", "快速切组", "lines"],
+  },
+  {
+    id: "nodes",
+    name: "节点",
+    about: "测过的节点，由快到慢。轻点即可切换。",
+    needsLoon: true,
+    views: { systemMedium: Nodes, systemLarge: Nodes },
+    formerly: ["ranks", "延迟排行"],
+  },
+  {
+    id: "mode",
+    name: "模式",
+    about: "在直连、分流和全局代理之间切换。",
+    needsLoon: true,
+    views: { systemSmall: ModeSmall },
+    formerly: ["modes", "模式快切"],
   },
   {
     id: "traffic",
-    name: "流量引擎",
-    icon: "cpu",
-    category: "telemetry",
-    desc: "纯粹的 Loon 引擎遥测：上下行统计、内存占比、活跃连接、记录域名数或关注策略流量，不依赖任何订阅。",
+    name: "流量",
+    about: "Loon 的下载、上传和内存。",
     needsLoon: true,
-    needsPlans: false,
-    views: { systemMedium: TrafficEngineWidget },
+    views: { systemSmall: TrafficSmall, systemMedium: TrafficMedium, accessoryCircular: TrafficLock, accessoryRectangular: TrafficLock, accessoryInline: TrafficLock },
+    formerly: ["流量引擎", "lock_traffic", "锁屏引擎"],
   },
   {
-    id: "command",
-    name: "全景中枢",
-    icon: "rectangle.3.group.fill",
-    category: "telemetry",
-    desc: "大号旗舰控制台：顶部模式条与测速、引擎指标、订阅进度、可原地展开切节点的常用策略卡片与底部延迟波形。",
-    needsLoon: true,
-    needsPlans: false,
-    views: { systemLarge: CommandLargeWidget },
-  },
-
-  // Routes & Policy Switching
-  {
-    id: "routes",
-    name: "策略矩阵",
-    icon: "point.3.connected.trianglepath.dotted",
-    category: "routes",
-    desc: "左侧主线路延迟与可用率条，右侧 2×2 常用策略组卡片，支持翻页与桌面原地展开切换节点。",
-    needsLoon: true,
-    needsPlans: false,
-    views: { systemMedium: RoutesMatrixWidget },
-  },
-  {
-    id: "matrix",
-    name: "快速切组",
-    icon: "square.grid.3x2.fill",
-    category: "routes",
-    desc: "高频切节点专用：中号每页 6 组、大号每页 15 组。点选手动策略组后在桌面直接展开成员并切换。",
-    needsLoon: true,
-    needsPlans: false,
-    views: { systemMedium: SwitcherMatrixWidget, systemLarge: SwitcherMatrixWidget },
-  },
-  {
-    id: "ranks",
-    name: "延迟排行",
-    icon: "trophy.fill",
-    category: "routes",
-    desc: "按最近实测延迟列出最快的 5 个节点，比例条清晰对比；授权切换时轻点一行即可直达该节点。",
-    needsLoon: true,
-    needsPlans: false,
-    views: { systemMedium: RanksMediumWidget },
-  },
-
-  // Subscriptions & Usage
-  {
-    id: "ring",
-    name: "用量环",
-    icon: "chart.pie.fill",
-    category: "usage",
-    desc: "居中环形仪表盘，清晰展示主订阅已用百分比、剩余额度与耗尽预测。",
+    id: "usage",
+    name: "余量",
+    about: "首选订阅还剩多少，够不够用到重置。",
     needsLoon: false,
-    needsPlans: true,
-    views: { systemSmall: RingSmallWidget },
+    views: { systemSmall: UsageSmall, systemMedium: UsageMedium, systemLarge: UsageLarge, accessoryCircular: UsageLock, accessoryRectangular: UsageLock, accessoryInline: UsageLock },
+    formerly: ["ring", "用量环", "countdown", "周期倒计时", "trend", "用量趋势", "calendar", "月度热力", "lock_quota", "锁屏综合", "plan", "multi", "多订阅对比"],
   },
   {
-    id: "countdown",
-    name: "周期倒计时",
-    icon: "calendar",
-    category: "usage",
-    desc: "大号字体倒数距每月重置或到期剩余天数，并自动研判当前余量是否够撑到周期结束。",
+    id: "plans",
+    name: "订阅",
+    about: "并排比较最多三个订阅。",
     needsLoon: false,
-    needsPlans: true,
-    views: { systemSmall: CountdownSmallWidget },
+    views: { systemMedium: PlansMedium },
+    formerly: ["multi", "多订阅对比"],
   },
   {
     id: "today",
-    name: "今日流速",
-    icon: "flame.fill",
-    category: "usage",
-    desc: "汇总今日全部订阅消耗量、近 1 小时折算速率与 24 小时逐时柱状分布。",
+    name: "今天",
+    about: "今天用了多少，集中在哪几个小时。",
     needsLoon: false,
-    needsPlans: true,
-    views: { systemSmall: TodaySmallWidget },
-  },
-  {
-    id: "trend",
-    name: "用量趋势",
-    icon: "chart.bar.fill",
-    category: "usage",
-    desc: "左侧主订阅进度、耗尽预测与每日可用预算，右侧近 14 天每日用量柱状图与日均参考线。",
-    needsLoon: false,
-    needsPlans: true,
-    views: { systemMedium: TrendMediumWidget },
-  },
-  {
-    id: "multi",
-    name: "多订阅对比",
-    icon: "square.stack.3d.up.fill",
-    category: "usage",
-    desc: "同屏对比最多 3 个订阅的剩余流量与耗尽预测，底部汇总今日与本月总消耗。",
-    needsLoon: false,
-    needsPlans: true,
-    views: { systemSmall: MultiPlansSmallWidget, systemMedium: MultiPlansMediumWidget },
-  },
-  {
-    id: "calendar",
-    name: "月度热力",
-    icon: "calendar.badge.clock",
-    category: "usage",
-    desc: "大号月度用量报告：本月总计、日均消耗、环比上月变化以及每日深浅热力日历。",
-    needsLoon: false,
-    needsPlans: true,
-    views: { systemLarge: CalendarLargeWidget },
-  },
-
-  // Lock Screen
-  {
-    id: "lock_quota",
-    name: "锁屏综合",
-    icon: "lock.fill",
-    category: "lock",
-    desc: "优先显示主订阅剩余额度与容量环，未添加订阅时自动回退为 Loon 主线路状态与延迟。",
-    needsLoon: true,
-    needsPlans: false,
-    views: {
-      accessoryCircular: LockQuotaCircular,
-      accessoryRectangular: LockQuotaRect,
-      accessoryInline: LockQuotaInline,
-    },
-  },
-  {
-    id: "lock_latency",
-    name: "锁屏延迟",
-    icon: "speedometer",
-    category: "lock",
-    desc: "锁屏一眼查看主策略当前出口节点名称与最近实测延迟。",
-    needsLoon: true,
-    needsPlans: false,
-    views: {
-      accessoryCircular: LockLatencyCircular,
-      accessoryRectangular: LockLatencyRect,
-      accessoryInline: LockQuotaInline,
-    },
-  },
-  {
-    id: "lock_traffic",
-    name: "锁屏引擎",
-    icon: "arrow.up.arrow.down.circle",
-    category: "lock",
-    desc: "锁屏呈现 Loon 内存占比环或累计下行、上行与运行模式。",
-    needsLoon: true,
-    needsPlans: false,
-    views: {
-      accessoryCircular: LockTrafficCircular,
-      accessoryRectangular: LockTrafficRect,
-      accessoryInline: LockTrafficInline,
-    },
+    views: { systemSmall: TodaySmall },
+    formerly: ["今日流速"],
   },
 ]
 
-const FAMILY_PREFIX: Record<Family, string> = {
-  systemSmall: "小",
-  systemMedium: "中",
-  systemLarge: "大",
-  accessoryCircular: "锁屏圆",
-  accessoryRectangular: "锁屏条",
-  accessoryInline: "锁屏行",
+export const kindsFor = (family: Family) => KINDS.filter((kind) => kind.views[family])
+
+function findKind(name: string | undefined, family: Family): WidgetKind | undefined {
+  // Parameters used to start with the size, such as "中·驾驶舱".
+  const key = (name ?? "").trim().replace(/^(锁屏圆|锁屏条|锁屏行|小|中|大)\s*[·.:：-]\s*/, "").toLowerCase()
+  if (!key) return undefined
+  const kinds = kindsFor(family)
+  // The oldest names were shared. Policy groups took "lines" where they have a widget, so later kinds go first.
+  return kinds.find((kind) => kind.id === key || kind.name === key) ?? kinds.reverse().find((kind) => kind.formerly.includes(key))
 }
 
-// Legacy v1.0.0 parameter compatibility
-const LEGACY_MAP: Record<string, Partial<Record<Family, string>>> = {
-  overview: { systemSmall: "telemetry", systemMedium: "cockpit", systemLarge: "command", accessoryCircular: "lock_quota", accessoryRectangular: "lock_quota", accessoryInline: "lock_quota" },
-  lines: { systemSmall: "pulse", systemMedium: "routes", systemLarge: "matrix", accessoryCircular: "lock_latency", accessoryRectangular: "lock_latency", accessoryInline: "lock_latency" },
-  traffic: { systemSmall: "telemetry", systemMedium: "traffic", systemLarge: "command", accessoryCircular: "lock_traffic", accessoryRectangular: "lock_traffic", accessoryInline: "lock_traffic" },
-  plan: { systemSmall: "ring", systemMedium: "trend", systemLarge: "calendar", accessoryCircular: "lock_quota", accessoryRectangular: "lock_quota", accessoryInline: "lock_quota" },
+/** The kind named in the widget's parameter, or else the default for its size. */
+export function resolveKind(parameter: string | undefined, family: Family): WidgetKind {
+  return findKind(parameter, family) ?? findKind(getWidgetDefaults()[family], family) ?? findKind(DEFAULT_WIDGETS[family], family)!
 }
 
-export function stylesForFamily(family: Family): StyleDef[] {
-  return STYLES.filter((s) => Boolean(s.views[family]))
+type RenderOptions = {
+  inApp: boolean
+  loon: LoonData | null
+  loonErr: string
+  activity: Activity | null
+  plans: PlanView[]
+  look: Look
+  prefs: Prefs
+  note: ActionNote | null
 }
 
-export function styleById(id: string): StyleDef | undefined {
-  return STYLES.find((s) => s.id === id)
-}
-
-export function paramForStyle(style: StyleDef, family: Family): string {
-  return `${FAMILY_PREFIX[family]}·${style.name}`
-}
-
-export function resolveWidgetStyle(param: string | undefined, family: Family, legacyPrefStyle?: string): StyleDef {
-  const raw = (param || "").trim()
-  const cleaned = raw.replace(/^(锁屏圆|锁屏条|锁屏行|锁屏|小|中|大)\s*[·.:：\-\s]\s*/, "").trim()
-  const lower = cleaned.toLowerCase()
-  const supports = (s: StyleDef) => Boolean(s.views[family])
-
-  if (lower) {
-    const legacy = LEGACY_MAP[lower]?.[family]
-    if (legacy) {
-      const hit = styleById(legacy)
-      if (hit && supports(hit)) return hit
-    }
-    const exact = STYLES.find((s) => supports(s) && (s.id.toLowerCase() === lower || s.name === cleaned))
-    if (exact) return exact
-    const fuzzy = STYLES.find((s) => supports(s) && s.name.includes(cleaned))
-    if (fuzzy) return fuzzy
-  }
-
-  const defaults = getWidgetDefaults()
-  const def = styleById(defaults[family])
-  if (def && supports(def)) return def
-
-  if (legacyPrefStyle && LEGACY_MAP[legacyPrefStyle]?.[family]) {
-    const mapped = styleById(LEGACY_MAP[legacyPrefStyle]![family]!)
-    if (mapped && supports(mapped)) return mapped
-  }
-
-  return styleById(DEFAULT_WIDGETS[family]) ?? stylesForFamily(family)[0]
-}
-
-export function sizeOfFamily(family: Family): WidgetSize {
-  if (family === "systemSmall") return "s"
-  if (family === "systemLarge") return "l"
-  return "m"
-}
-
-export function renderWidget(
-  style: StyleDef,
-  family: Family,
-  opts: {
-    inApp: boolean
-    loon: LoonData | null
-    loonErr: string
-    plans: PlanView[]
-    look: Look
-    prefs: Prefs
-    note: ActionNote | null
-  },
-) {
-  const isClear = !opts.inApp && Boolean(Widget.isTransparentMode || Widget.isBlurMode || Widget.isTransparentBackground)
-  const ctx: WidgetCtx = {
-    theme: resolveTheme(opts.look, isClear),
-    look: opts.look,
-    family,
-    size: sizeOfFamily(family),
-    inApp: opts.inApp,
-    loon: opts.loon,
-    loonErr: opts.loonErr,
-    plans: opts.plans,
-    overview: aggregatePlans(opts.plans),
-    prefs: opts.prefs,
-    note: opts.note,
-  }
-  const View = style.views[family] ?? resolveWidgetStyle(undefined, family).views[family]!
-  return <View ctx={ctx} />
+export function renderWidget(kind: WidgetKind, family: Family, { look, ...options }: RenderOptions) {
+  const isClear = !options.inApp && Boolean(Widget.isTransparentMode || Widget.isBlurMode || Widget.isTransparentBackground)
+  const { height } = (!options.inApp && Widget.displaySize) || WIDGET_SIZE[family]
+  const View = kind.views[family]!
+  return <View ctx={{ ...options, family, innerHeight: height - MARGIN * 2, palette: paletteOf(look, isClear), overview: aggregatePlans(options.plans) }} />
 }

@@ -10,6 +10,7 @@ import {
   selection,
   Tools,
 } from "./mcp"
+import { ACTIVITY_KEY } from "./activity"
 import { getPrefs, Prefs } from "./settings"
 
 export type Group = {
@@ -67,8 +68,6 @@ export const MODE_META: ModeMeta[] = [
   { id: 2, name: "全局代理", short: "全局", icon: "globe" },
 ]
 
-export const modes = MODE_META.map((m) => m.name)
-
 export function modeInfo(mode: number): ModeMeta | undefined {
   return MODE_META.find((m) => m.id === mode)
 }
@@ -83,7 +82,6 @@ const HISTORY_KEY = "loonplus.history"
 const NOTE_KEY = "loonplus.note"
 const FORCE_KEY = "loonplus.force"
 const UI_FOCUS_KEY = "loonplus.ui.focus"
-const UI_GROUP_PAGE_KEY = "loonplus.ui.gpage"
 const UI_PICK_PAGE_KEY = "loonplus.ui.ppage"
 
 export function activeGroup(d: LoonData, p: Prefs): Group | undefined {
@@ -117,20 +115,6 @@ export function shownGroups(d: LoonData, p: Prefs): Group[] {
 
 export function measurable(name: string): boolean {
   return Boolean(name) && !/^(DIRECT|REJECT.*|—|PROXY)$/i.test(name)
-}
-
-export function availability(r?: NodeResult): number | null {
-  if (!r?.h?.length) return null
-  const ok = r.h.filter((v) => v > 0).length
-  return ok / r.h.length
-}
-
-export function healthSummary(d: LoonData): { ok: number; total: number } {
-  const entries = Object.values(d.nodes)
-  return {
-    ok: entries.filter((r) => r.ok).length,
-    total: entries.length,
-  }
 }
 
 export function rankedNodes(d: LoonData, prefs = getPrefs()): { name: string; r: NodeResult; current: boolean }[] {
@@ -196,15 +180,6 @@ export function setWidgetFocus(focus: WidgetFocus | null): void {
   }
 }
 
-export function getGroupPage(): number {
-  const n = Storage.get<number>(UI_GROUP_PAGE_KEY)
-  return typeof n === "number" && n >= 0 ? n : 0
-}
-
-export function setGroupPage(page: number): void {
-  Storage.set(UI_GROUP_PAGE_KEY, Math.max(0, Math.floor(page)))
-}
-
 export function getPickerPage(): number {
   const n = Storage.get<number>(UI_PICK_PAGE_KEY)
   return typeof n === "number" && n >= 0 ? n : 0
@@ -212,13 +187,6 @@ export function getPickerPage(): number {
 
 export function setPickerPage(page: number): void {
   Storage.set(UI_PICK_PAGE_KEY, Math.max(0, Math.floor(page)))
-}
-
-export function paginateGroups(d: LoonData, prefs: Prefs, perPage: number): { list: Group[]; page: number; pages: number } {
-  const all = shownGroups(d, prefs)
-  const pages = Math.max(1, Math.ceil(all.length / perPage))
-  const page = ((getGroupPage() % pages) + pages) % pages
-  return { list: all.slice(page * perPage, (page + 1) * perPage), page, pages }
 }
 
 export type ActionNote = { t: number; ok: boolean; text: string }
@@ -365,7 +333,7 @@ export function recentLoon(maxAgeMs = 60_000): LoonData | null {
 }
 
 export function clearLoonCache(): void {
-  for (const k of [CACHE_KEY, HISTORY_KEY, NOTE_KEY, FORCE_KEY, UI_FOCUS_KEY, UI_GROUP_PAGE_KEY, UI_PICK_PAGE_KEY]) {
+  for (const k of [ACTIVITY_KEY, CACHE_KEY, HISTORY_KEY, NOTE_KEY, FORCE_KEY, UI_FOCUS_KEY, UI_PICK_PAGE_KEY]) {
     Storage.remove(k)
   }
   forgetTools()
@@ -591,7 +559,7 @@ export async function testCurrent(): Promise<LoonData> {
 }
 
 // ────────────────────────────────────────────────────────────
-// Realistic non-sensitive sample data for Widget Studio previews
+// Made-up data for widget previews before Loon is connected
 // ────────────────────────────────────────────────────────────
 export function sampleLoon(): LoonData {
   const now = Date.now()

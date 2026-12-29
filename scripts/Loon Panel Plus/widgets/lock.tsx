@@ -1,257 +1,150 @@
-import { AccessoryWidgetBackground, Gauge, HStack, RoundedRectangle, Spacer, Text, VStack, ZStack } from "scripting"
+import { AccessoryWidgetBackground, Gauge, HStack, Spacer, Text, VStack, ZStack } from "scripting"
 import { modeLabel } from "../loon"
-import { cleanNodeName, fmtBytes } from "../settings"
-import { activeNodeDetail, deepLink, latencyLabel, WidgetCtx } from "./primitives"
+import { expiryLabel } from "../plans"
+import { fmtBytes } from "../settings"
+import { latencyText, planAmount, planAmountLabel } from "../kit"
+import { currentRoute, FILL, linkTo, nodeName, Page, routeCaption, WidgetCtx } from "./frame"
 
-function LockFrame({ ctx, radius, children }: { ctx: WidgetCtx; radius: number; children?: any }) {
-  if (!ctx.inApp) return children
+// The system colors the Lock Screen, so these only use its own text styles. Previews stand on a dark wallpaper.
+function Accessory({ ctx, page, children }: { ctx: WidgetCtx; page: Page; children?: any }) {
+  if (!ctx.inApp) return <VStack frame={FILL} widgetURL={linkTo(page)}>{children}</VStack>
   return (
-    <ZStack
-      frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-      background={<RoundedRectangle cornerRadius={radius} style="continuous" fill="#2C2C2E" />}
-      clipShape={{ type: "rect", cornerRadius: radius }}
+    <VStack
+      padding={ctx.family === "accessoryCircular" ? 0 : { horizontal: 12, vertical: 8 }}
+      frame={FILL}
+      background="#1C1C1E"
+      clipShape={ctx.family === "accessoryRectangular" ? { type: "rect", cornerRadius: 16, style: "continuous" } : "capsule"}
+      foregroundStyle="#FFFFFF"
     >
       {children}
+    </VStack>
+  )
+}
+
+function CircularValue({ ctx, value, unit }: { ctx: WidgetCtx; value: string; unit: string }) {
+  return (
+    <ZStack>
+      {ctx.inApp ? null : <AccessoryWidgetBackground />}
+      <VStack spacing={0} padding={6}>
+        <Text font="title3" fontWeight="semibold" monospacedDigit lineLimit={1} minScaleFactor={0.5} widgetAccentable>
+          {value}
+        </Text>
+        <Text font="caption2" lineLimit={1} minScaleFactor={0.8}>
+          {unit}
+        </Text>
+      </VStack>
     </ZStack>
   )
 }
 
-// ────────────────────────────────────────────────────────────
-// Lock 1: 订阅与主线路 (Default Lock)
-// ────────────────────────────────────────────────────────────
-export function LockQuotaCircular({ ctx }: { ctx: WidgetCtx }) {
+function CircularGauge({ ratio, value, label }: { ratio: number; value: string; label: string }) {
+  return (
+    <Gauge
+      value={Math.max(0, Math.min(1, ratio))}
+      label={<Text>{label}</Text>}
+      currentValueLabel={
+        <Text monospacedDigit>
+          {value}
+        </Text>
+      }
+      gaugeStyle="accessoryCircularCapacity"
+      accessibilityLabel={label}
+    />
+  )
+}
+
+function Lines({ title, value, detail, children }: { title: string; value: string; detail?: string; children?: any }) {
+  return (
+    <VStack alignment="leading" spacing={1} frame={{ ...FILL, alignment: "leading" }}>
+      <Text font="headline" lineLimit={1} minScaleFactor={0.8} widgetAccentable>
+        {title}
+      </Text>
+      <HStack font="subheadline">
+        <Text monospacedDigit lineLimit={1}>
+          {value}
+        </Text>
+        <Spacer minLength={0} />
+      </HStack>
+      {children ?? (
+        <Text font="caption" monospacedDigit lineLimit={1} opacity={0.7}>
+          {detail ?? ""}
+        </Text>
+      )}
+    </VStack>
+  )
+}
+
+const connectionTitle = ({ loon }: WidgetCtx) => (loon ? "没有策略组" : "未连接 Loon")
+
+export function RouteLock({ ctx }: { ctx: WidgetCtx }) {
+  const route = currentRoute(ctx)
+  const page: Page = ctx.loon ? "home" : "connection"
+  const result = route?.result
+  const latency = route?.isDirect ? "不经代理" : latencyText(result)
+  if (ctx.family === "accessoryCircular") {
+    return (
+      <Accessory ctx={ctx} page={page}>
+        <CircularValue ctx={ctx} value={route?.isDirect ? "直连" : result ? (result.ok ? String(result.ms) : "超时") : "--"} unit={result?.ok ? "ms" : "Loon"} />
+      </Accessory>
+    )
+  }
+  return (
+    <Accessory ctx={ctx} page={page}>
+      {ctx.family === "accessoryRectangular" ? (
+        <Lines title={route ? nodeName(route.node) : connectionTitle(ctx)} value={route ? latency : "轻点以检查"} detail={route && ctx.loon ? routeCaption(route, ctx.loon) : undefined} />
+      ) : (
+        <Text>{route ? `${nodeName(route.node)} ${result ? latency : ""}`.trim() : connectionTitle(ctx)}</Text>
+      )}
+    </Accessory>
+  )
+}
+
+export function UsageLock({ ctx }: { ctx: WidgetCtx }) {
   const plan = ctx.plans[0]
-  const active = activeNodeDetail(ctx)
-  const hasQuota = Boolean(plan && plan.total > 0)
+  if (!plan) return <RouteLock ctx={ctx} />
+  const left = 1 - plan.ratio
+  if (ctx.family === "accessoryCircular") {
+    const [value, unit] = planAmount(plan).split(" ")
+    return (
+      <Accessory ctx={ctx} page="usage">
+        {plan.total > 0 ? <CircularGauge ratio={left} value={String(Math.round(left * 100))} label={`剩余 ${Math.round(left * 100)}%`} /> : <CircularValue ctx={ctx} value={value} unit={unit ?? "流量"} />}
+      </Accessory>
+    )
+  }
+  const text = `${planAmountLabel(plan)} ${planAmount(plan)}`
   return (
-    <LockFrame ctx={ctx} radius={38}>
-      <ZStack widgetURL={ctx.inApp ? undefined : deepLink({ page: plan ? "plans" : "cockpit" })}>
-        <AccessoryWidgetBackground />
-        {hasQuota ? (
-          <Gauge
-            value={plan!.ratio}
-            min={0}
-            max={1}
-            label={<Text>流量</Text>}
-            currentValueLabel={
-              <Text fontDesign="rounded" monospacedDigit>
-                {`${Math.round(plan!.ratio * 100)}`}
-              </Text>
-            }
-            gaugeStyle="accessoryCircularCapacity"
-          />
-        ) : (
-          <VStack spacing={0}>
-            <Text font={17} fontWeight="bold" fontDesign="rounded" monospacedDigit lineLimit={1} minScaleFactor={0.55} foregroundStyle={ctx.inApp ? "#FFFFFF" : undefined}>
-              {active?.res?.ok ? String(active.res.ms) : ctx.loon ? modeLabel(ctx.loon.mode, true) : "—"}
-            </Text>
-            <Text font={9} foregroundStyle={ctx.inApp ? "rgba(255,255,255,0.75)" : undefined}>
-              {active?.res?.ok ? "ms" : "Loon"}
-            </Text>
-          </VStack>
-        )}
-      </ZStack>
-    </LockFrame>
+    <Accessory ctx={ctx} page="usage">
+      {ctx.family === "accessoryRectangular" ? (
+        <Lines title={plan.name} value={text} detail={expiryLabel(plan)}>
+          {plan.total > 0 ? <Gauge value={left} label={<Text>剩余</Text>} labelsHidden gaugeStyle="accessoryLinearCapacity" /> : undefined}
+        </Lines>
+      ) : (
+        <Text>{`${plan.name} ${text}`}</Text>
+      )}
+    </Accessory>
   )
 }
 
-export function LockQuotaRect({ ctx }: { ctx: WidgetCtx }) {
-  const plan = ctx.plans[0]
-  const active = activeNodeDetail(ctx)
-  const fg = ctx.inApp ? "#FFFFFF" : undefined
-  const dim = ctx.inApp ? "rgba(255,255,255,0.76)" : undefined
+export function TrafficLock({ ctx }: { ctx: WidgetCtx }) {
+  const { loon } = ctx
+  if (!loon) return <RouteLock ctx={ctx} />
+  const down = loon.download === undefined ? "--" : fmtBytes(loon.download)
+  const up = loon.upload === undefined ? "--" : fmtBytes(loon.upload)
+  if (ctx.family === "accessoryCircular") {
+    const [value, unit] = down.split(" ")
+    return (
+      <Accessory ctx={ctx} page="home">
+        <CircularValue ctx={ctx} value={value} unit={unit ?? "下载"} />
+      </Accessory>
+    )
+  }
   return (
-    <LockFrame ctx={ctx} radius={14}>
-      <VStack
-        alignment="leading"
-        spacing={2}
-        frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "leading" }}
-        padding={ctx.inApp ? { horizontal: 10, vertical: 6 } : 0}
-        widgetURL={ctx.inApp ? undefined : deepLink({ page: plan ? "plans" : "cockpit" })}
-      >
-        <HStack spacing={4}>
-          <Text font={11} lineLimit={1} foregroundStyle={dim}>
-            {plan ? `${plan.name} · ${plan.total > 0 ? "剩余" : "已用"}` : active?.group || "Loon 面板"}
-          </Text>
-          <Spacer minLength={2} />
-          <Text font={11} monospacedDigit lineLimit={1} foregroundStyle={dim}>
-            {active ? latencyLabel(active.res) : ""}
-          </Text>
-        </HStack>
-        <Text font={19} fontWeight="bold" fontDesign="rounded" monospacedDigit lineLimit={1} minScaleFactor={0.6} foregroundStyle={fg} widgetAccentable>
-          {plan ? fmtBytes(plan.total > 0 ? plan.remain : plan.used, true) : active ? cleanNodeName(active.node) : "检查 MCP"}
-        </Text>
-        {plan && plan.total > 0 ? (
-          <Gauge value={plan.ratio} min={0} max={1} label={<Text>已用</Text>} gaugeStyle="accessoryLinearCapacity" />
-        ) : (
-          <Text font={10.5} lineLimit={1} foregroundStyle={dim}>
-            {ctx.loon ? `${modeLabel(ctx.loon.mode)} · ↓ ${fmtBytes(ctx.loon.download, true)}` : "打开面板配置连接"}
-          </Text>
-        )}
-      </VStack>
-    </LockFrame>
-  )
-}
-
-export function LockQuotaInline({ ctx }: { ctx: WidgetCtx }) {
-  const plan = ctx.plans[0]
-  const active = activeNodeDetail(ctx)
-  const parts = [
-    plan ? (plan.total > 0 ? `剩 ${fmtBytes(plan.remain, true)}` : `已用 ${fmtBytes(plan.used, true)}`) : "",
-    active ? (active.res?.ok ? `${active.res.ms}ms` : cleanNodeName(active.node)) : "",
-  ].filter(Boolean)
-  const text = parts.join(" · ") || "Loon 面板"
-  return (
-    <Text
-      lineLimit={1}
-      foregroundStyle={ctx.inApp ? "#FFFFFF" : undefined}
-      padding={ctx.inApp ? { horizontal: 10, vertical: 6 } : 0}
-      background={ctx.inApp ? <RoundedRectangle cornerRadius={10} fill="#2C2C2E" /> : undefined}
-      widgetURL={ctx.inApp ? undefined : deepLink({ page: plan ? "plans" : "cockpit" })}
-    >
-      {text}
-    </Text>
-  )
-}
-
-// ────────────────────────────────────────────────────────────
-// Lock 2: 节点延迟
-// ────────────────────────────────────────────────────────────
-export function LockLatencyCircular({ ctx }: { ctx: WidgetCtx }) {
-  const active = activeNodeDetail(ctx)
-  const r = active?.res
-  return (
-    <LockFrame ctx={ctx} radius={38}>
-      <ZStack widgetURL={ctx.inApp ? undefined : deepLink({ page: "routes" })}>
-        <AccessoryWidgetBackground />
-        <VStack spacing={0}>
-          <Text font={18} fontWeight="bold" fontDesign="rounded" monospacedDigit lineLimit={1} minScaleFactor={0.55} foregroundStyle={ctx.inApp ? "#FFFFFF" : undefined} widgetAccentable>
-            {r?.ok ? String(r.ms) : r ? "超时" : "—"}
-          </Text>
-          <Text font={9.5} foregroundStyle={ctx.inApp ? "rgba(255,255,255,0.75)" : undefined}>
-            {r?.ok ? "ms" : "延迟"}
-          </Text>
-        </VStack>
-      </ZStack>
-    </LockFrame>
-  )
-}
-
-export function LockLatencyRect({ ctx }: { ctx: WidgetCtx }) {
-  const active = activeNodeDetail(ctx)
-  const fg = ctx.inApp ? "#FFFFFF" : undefined
-  const dim = ctx.inApp ? "rgba(255,255,255,0.76)" : undefined
-  return (
-    <LockFrame ctx={ctx} radius={14}>
-      <VStack
-        alignment="leading"
-        spacing={2}
-        frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "leading" }}
-        padding={ctx.inApp ? { horizontal: 10, vertical: 6 } : 0}
-        widgetURL={ctx.inApp ? undefined : deepLink({ page: "routes" })}
-      >
-        <HStack spacing={4}>
-          <Text font={11} lineLimit={1} foregroundStyle={dim}>
-            {active?.group || "主线路"}
-          </Text>
-          <Spacer minLength={2} />
-          <Text font={11} lineLimit={1} foregroundStyle={dim}>
-            {ctx.loon ? modeLabel(ctx.loon.mode, true) : "离线"}
-          </Text>
-        </HStack>
-        <Text font={17} fontWeight="bold" lineLimit={1} minScaleFactor={0.65} foregroundStyle={fg} widgetAccentable>
-          {active ? cleanNodeName(active.node) : "未连接 Loon"}
-        </Text>
-        <Text font={11} monospacedDigit lineLimit={1} foregroundStyle={dim}>
-          {active?.res ? `延迟 ${latencyLabel(active.res)}` : "打开面板可手动测速"}
-        </Text>
-      </VStack>
-    </LockFrame>
-  )
-}
-
-// ────────────────────────────────────────────────────────────
-// Lock 3: 引擎流量
-// ────────────────────────────────────────────────────────────
-export function LockTrafficCircular({ ctx }: { ctx: WidgetCtx }) {
-  const mem = ctx.loon?.memoryRatio
-  return (
-    <LockFrame ctx={ctx} radius={38}>
-      <ZStack widgetURL={ctx.inApp ? undefined : deepLink({ page: "cockpit" })}>
-        <AccessoryWidgetBackground />
-        {mem !== undefined ? (
-          <Gauge
-            value={mem}
-            min={0}
-            max={1}
-            label={<Text>内存</Text>}
-            currentValueLabel={
-              <Text fontDesign="rounded" monospacedDigit>
-                {`${Math.round(mem * 100)}`}
-              </Text>
-            }
-            gaugeStyle="accessoryCircularCapacity"
-          />
-        ) : (
-          <VStack spacing={0}>
-            <Text font={13} fontWeight="bold" fontDesign="rounded" monospacedDigit lineLimit={1} minScaleFactor={0.5} foregroundStyle={ctx.inApp ? "#FFFFFF" : undefined}>
-              {fmtBytes(ctx.loon?.download, true)}
-            </Text>
-            <Text font={9} foregroundStyle={ctx.inApp ? "rgba(255,255,255,0.75)" : undefined}>
-              下载
-            </Text>
-          </VStack>
-        )}
-      </ZStack>
-    </LockFrame>
-  )
-}
-
-export function LockTrafficRect({ ctx }: { ctx: WidgetCtx }) {
-  const d = ctx.loon
-  const fg = ctx.inApp ? "#FFFFFF" : undefined
-  const dim = ctx.inApp ? "rgba(255,255,255,0.76)" : undefined
-  return (
-    <LockFrame ctx={ctx} radius={14}>
-      <VStack
-        alignment="leading"
-        spacing={2}
-        frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "leading" }}
-        padding={ctx.inApp ? { horizontal: 10, vertical: 6 } : 0}
-        widgetURL={ctx.inApp ? undefined : deepLink({ page: "cockpit" })}
-      >
-        <HStack spacing={4}>
-          <Text font={11} lineLimit={1} foregroundStyle={dim}>
-            {d ? `Loon · ${modeLabel(d.mode, true)}` : "Loon 流量"}
-          </Text>
-          <Spacer minLength={2} />
-          <Text font={11} monospacedDigit lineLimit={1} foregroundStyle={dim}>
-            {d?.usedMemory !== undefined ? fmtBytes(d.usedMemory, true) : ""}
-          </Text>
-        </HStack>
-        <Text font={18} fontWeight="bold" fontDesign="rounded" monospacedDigit lineLimit={1} minScaleFactor={0.6} foregroundStyle={fg} widgetAccentable>
-          {`↓ ${fmtBytes(d?.download, true)}`}
-        </Text>
-        <Text font={11} monospacedDigit lineLimit={1} foregroundStyle={dim}>
-          {`↑ ${fmtBytes(d?.upload, true)}${d?.activeConns !== undefined ? ` · ${d.activeConns} 连接` : ""}`}
-        </Text>
-      </VStack>
-    </LockFrame>
-  )
-}
-
-export function LockTrafficInline({ ctx }: { ctx: WidgetCtx }) {
-  const d = ctx.loon
-  const text = d ? `${modeLabel(d.mode, true)} · ↓ ${fmtBytes(d.download, true)}` : "Loon 面板"
-  return (
-    <Text
-      lineLimit={1}
-      foregroundStyle={ctx.inApp ? "#FFFFFF" : undefined}
-      padding={ctx.inApp ? { horizontal: 10, vertical: 6 } : 0}
-      background={ctx.inApp ? <RoundedRectangle cornerRadius={10} fill="#2C2C2E" /> : undefined}
-      widgetURL={ctx.inApp ? undefined : deepLink({ page: "cockpit" })}
-    >
-      {text}
-    </Text>
+    <Accessory ctx={ctx} page="home">
+      {ctx.family === "accessoryRectangular" ? (
+        <Lines title={`↓ ${down}`} value={`↑ ${up}`} detail={[modeLabel(loon.mode), loon.activeConns === undefined ? "" : `${loon.activeConns} 个连接`].filter(Boolean).join(" · ")} />
+      ) : (
+        <Text>{`↓ ${down}  ↑ ${up}`}</Text>
+      )}
+    </Accessory>
   )
 }
