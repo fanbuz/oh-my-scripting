@@ -12,6 +12,7 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 | :-- | :-: | :-: | :-: | :-: |
 | [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.1 | 2026&#8209;12&#8209;24 |
 | [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;24 |
+| [**Loon&nbsp;Panel&nbsp;Plus&nbsp;·&nbsp;Loon&nbsp;面板&nbsp;Plus**](#loon-panel-plus--loon-面板-plus) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FLoon%20Panel%20Plus%22%5D) | Loon&nbsp;MCP | 1.0.0 | 2026&#8209;12&#8209;29 |
 
 **Free** scripts work in the free version of Scripting. **PRO** scripts need Scripting PRO.<br>标为**免费**的脚本用 Scripting 免费版即可使用，标为 **PRO** 的需要 Scripting PRO。
 
@@ -50,6 +51,24 @@ Do you work tomorrow? See the answer at a glance, including China mainland publi
 - **Optional reminder.** Get a notification at 8 PM the evening before a make-up day or holiday duty.<br>**提醒（可选）。** 补班或值班前一晚 8 点发通知，记得定闹钟。
 
 **[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D)** | [Source code · 查看源码](scripts/Day%20Off)
+
+## Loon Panel Plus | Loon 面板 Plus
+
+See Loon's current mode, your favorite routes and request traffic on the Home or Lock Screen. Run a latency test on demand. The panel offers mode and node changes only when it recognizes compatible tools on the device.
+
+在桌面或锁屏查看 Loon 模式、常用线路和请求流量，按需测速。面板仅在识别到兼容接口时提供模式和节点切换，操作前会请您确认。
+
+1. Enable **local MCP** in Loon. In the script's Settings, enter the matching port (default `9270`) and key. Start with read permissions.<br>在 Loon 中启用**本机 MCP**。运行脚本，在「设置」填写与 Loon 一致的端口（默认 `9270`）与密钥。建议先开放读取权限。
+2. Pick a primary group and pin favorites under 策略. For a single policy's traffic, enter its exact name under 设置 → 关注策略流量. The panel never enables request retention. Totals cover the records Loon retains.<br>在「策略」选择主策略组，把常用线路加到收藏。单独统计某条策略的流量，可在「设置 → 关注策略流量」填写准确名称。流量只统计 Loon 保留的请求记录，面板不会自行开启记录。
+3. Add a Scripting widget and choose Loon Panel Plus. Leave the parameter empty for the default style, or use `overview`, `lines`, `traffic` or `plan`.<br>添加 Scripting 小组件并选择「Loon 面板 Plus」。参数留空跟随面板设置，或填 `overview`（总览）、`lines`（常用线路）、`traffic`（请求统计）、`plan`（订阅用量）。
+
+**Privacy.** The key and optional HTTPS subscription URLs stay in Keychain. The script contacts a subscription provider only when adding or manually refreshing a plan. It reads the `Subscription-Userinfo` header. Widgets reuse the latest sample. Group names, usage and latency samples are cached locally.
+
+**隐私。** 密钥和可选的 HTTPS 订阅地址存入钥匙串。只有添加或手动刷新订阅时才访问订阅服务，读取 `Subscription-Userinfo` 响应头。小组件使用最近一次采样。组名、用量与测速记录保存在本机。
+
+**Acknowledgements · 致谢** — [Stash Panel v1.1.7 by your98k](https://github.com/your98k/Stash-Panel/blob/ddc655bc02d6a2c88ff2dc917d5746077ec66381/panels/stash-panel/README.md) inspired the design. Its stated terms are personal learning and use only. No open-source license was identified for that version. MIT covers our independent implementation only.<br>感谢 **your98k 的 Stash Panel** 提供设计参考。原作者声明「仅供个人学习与自用。」该版本未标明开源许可证。本仓库的 MIT 许可仅适用于独立实现的原创内容。[Full notice · 完整致谢与许可](scripts/Loon%20Panel%20Plus/NOTICE.md)
+
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FLoon%20Panel%20Plus%22%5D)** | [Source code · 查看源码](scripts/Loon%20Panel%20Plus)
 
 ## Development | 本地开发
 

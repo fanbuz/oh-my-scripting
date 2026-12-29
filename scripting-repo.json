@@ -20,6 +20,16 @@
         "holiday",
         "widget"
       ]
+    },
+    {
+      "slug": "loon-panel-plus",
+      "path": "scripts/Loon Panel Plus",
+      "tags": [
+        "loon",
+        "mcp",
+        "network",
+        "widget"
+      ]
     }
   ]
 }

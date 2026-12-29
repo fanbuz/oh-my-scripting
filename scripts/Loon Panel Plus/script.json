@@ -1,0 +1,26 @@
+{
+  "name": "Loon Panel Plus",
+  "localizedNames": {
+    "en": "Loon Panel Plus",
+    "zh": "Loon 面板 Plus"
+  },
+  "description": "Loon dashboard with pinned routes, manual latency tests, subscription usage and widgets. Inspired by your98k’s Stash Panel.",
+  "localizedDescriptions": {
+    "en": "Loon dashboard with pinned routes, manual latency tests, subscription usage and widgets. Inspired by your98k’s Stash Panel.",
+    "zh": "通过本机 MCP 查看 Loon 线路、手动测速和请求统计，管理订阅用量，支持桌面与锁屏小组件。设计参考 your98k 的 Stash Panel。"
+  },
+  "version": "1.0.0",
+  "entry": "index.tsx",
+  "icon": "network",
+  "color": "rgba(9, 107, 99, 1)",
+  "author": {
+    "name": "Fanbuz",
+    "github": "fanbuz"
+  },
+  "permissions": [],
+  "remoteResource": {
+    "url": "https://github.com/fanbuz/oh-my-scripting/tree/main/scripts/Loon%20Panel%20Plus",
+    "hash": "",
+    "autoUpdateInterval": 86400
+  }
+}
