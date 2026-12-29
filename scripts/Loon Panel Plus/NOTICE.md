@@ -14,7 +14,7 @@
 
 ## Loon 图标
 
-Loon 的名称与图标归 Loon Lab Limited 所有。本仓库不收录该图标，脚本首次运行时从 App Store 读取并仅保存在用户设备上。本项目与 Loon Lab Limited 无关联。
+Loon 的名称与图标归 Loon Lab Limited 所有。该图标仅出现在本仓库的介绍图片中，用于展示小组件效果；脚本不附带图标文件，首次运行时从 App Store 读取并仅保存在用户设备上。本项目与 Loon Lab Limited 无关联。
 
 ## 本项目许可
 
@@ -22,7 +22,7 @@ Loon Panel Plus 由 Fanbuz 围绕 Loon 本机 MCP 与 Scripting 原生能力完�
 
 ## Loon icon
 
-The Loon name and icon belong to Loon Lab Limited. The icon is not included in this repository. The script reads it from the App Store on first run and keeps it only on the user's device. This project is not affiliated with Loon Lab Limited.
+The Loon name and icon belong to Loon Lab Limited. The icon appears in this repository only in pictures that show what the widgets look like. The script doesn't include the icon file. It reads it from the App Store on first run and keeps it only on the user's device. This project is not affiliated with Loon Lab Limited.
 
 ## Acknowledgements and terms
 
