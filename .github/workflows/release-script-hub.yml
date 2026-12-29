@@ -1,0 +1,129 @@
+name: Release Script Hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/Script Hub/**"
+      - ".github/workflows/release-script-hub.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-script-hub
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'fanbuz/oh-my-scripting' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/check-secrets.mjs
+      - name: Verify version and README links
+        id: version
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from urllib.parse import unquote
+
+          directory = Path("scripts/Script Hub")
+          version = json.loads((directory / "script.json").read_text())["version"]
+          if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+              raise SystemExit("Script Hub version must look like 1.2.3.")
+          tag = f"script-hub-v{version}"
+          asset = "script-hub.scripting"
+          expected = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}/{asset}"
+          for path in (Path("README.md"), directory / "README.md"):
+              text = unquote(path.read_text())
+              links = re.findall(r'https://[^\s<>()\[\]"\x27`]+/script-hub\.scripting(?=[\s<>()\[\]"\x27`]|$)', text)
+              if not links or len(links) != text.count(asset) or any(link != expected for link in links):
+                  raise SystemExit(f"{path}: all {asset} links must point to {tag}.")
+              print(f"{path}: {len(links)} link(s) verified for {tag}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"version={version}", f"tag={tag}", sep="\n", file=output)
+          PY
+      - name: Check version tag and script tree
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          DIR="scripts/Script Hub"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            git fetch --no-tags origin "refs/tags/$TAG:refs/tags/$TAG"
+            current="$(git rev-parse "HEAD:$DIR")"
+            if ! existing="$(git rev-parse --verify "$TAG:$DIR" 2>/dev/null)" || [[ "$existing" != "$current" ]]; then
+              echo "::error::scripts/Script Hub has changes since $TAG; bump version in scripts/Script Hub/script.json before releasing."
+              exit 1
+            fi
+            asset="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq 'select(.draft == false) | .assets[] | select(.name == "script-hub.scripting" and .state == "uploaded") | .name')"
+            if [[ "$asset" != script-hub.scripting ]]; then
+              echo "::error::Release $TAG is missing an uploaded script-hub.scripting asset."
+              exit 1
+            fi
+            echo "Nothing changed"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [[ "$status" != 2 ]]; then
+              echo "::error::Could not check remote tag $TAG (git exit $status)."
+              exit 1
+            fi
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Pack Script Hub
+        if: steps.gate.outputs.publish == 'true'
+        run: python3 tools/package.py "$RUNNER_TEMP/packages" --only script-hub
+      - name: Publish Script Hub
+        if: steps.gate.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cd "$RUNNER_TEMP/packages"
+          gh release create "$TAG" script-hub.scripting --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "Script Hub v$VERSION" --notes "Packed from $GITHUB_SHA. | 由该提交自动打包。"
+      - name: Verify package digest and check the Discovery window
+        if: steps.gate.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          built="$(sha256sum "$RUNNER_TEMP/packages/script-hub.scripting" | cut -d ' ' -f 1)"
+          published="$(gh api "$releases/tags/$TAG" --jq 'select(.draft == false) | .assets[] | select(.name == "script-hub.scripting" and .state == "uploaded") | .digest')"
+          if [[ "$published" != "sha256:$built" ]]; then
+            echo "::error::Uploaded script-hub.scripting digest differs from the built package."
+            exit 1
+          fi
+          latest_response="$RUNNER_TEMP/script-hub-latest"
+          if gh api --include "$releases/latest" > "$latest_response"; then
+            latest="$(awk 'body { print } /^[[:space:]]*$/ { body=1 }' "$latest_response" | jq -r .tag_name)"
+            if [[ "$latest" != packages-* ]]; then
+              echo "::error::Latest release must use a packages- tag (found $latest)."
+              exit 1
+            fi
+          elif ! grep -Eq '^HTTP/[^ ]+ 404([[:space:]]|$)' "$latest_response"; then
+            echo "::error::Could not check the repository’s Latest release."
+            exit 1
+          fi
+          packages_position="$(gh api "$releases?per_page=20" --jq 'to_entries | map(select(.value.tag_name | startswith("packages-")) | .key + 1) | first // 0')"
+          if (( packages_position > 15 )); then
+            echo "::warning::The newest packages release is at position $packages_position in the 20-release Discovery window."
+          fi

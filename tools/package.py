@@ -2,15 +2,15 @@
 """Pack every script in scripting-repo.json as <slug>.scripting, a zip of its directory.
 把 scripting-repo.json 中的每个脚本打包成 <slug>.scripting，即脚本目录的 zip。
 
-  python3 tools/package.py <output directory>
+  python3 tools/package.py <output directory> [--only SLUG | --exclude SLUG]
 
 The same sources always give the same bytes, so an unchanged script keeps its checksum.
 源码不变，打出的包就逐字节相同，便于判断脚本有没有改动。
 """
+import argparse
 import json
 import re
 import subprocess
-import sys
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -49,12 +49,28 @@ def pack(slug, directory, output):
 
 
 def main():
-    if len(sys.argv) != 2:
-        raise SystemExit(__doc__)
-    output = Path(sys.argv[1])
-    output.mkdir(parents=True, exist_ok=True)
-    for script in json.loads((ROOT / "scripting-repo.json").read_text())["scripts"]:
-        pack(script["slug"], script["path"], output)
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("output", type=Path)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--only", action="append", metavar="SLUG", help="pack only these slugs (repeat or comma-separate)")
+    selection.add_argument("--exclude", action="append", metavar="SLUG", help="skip these slugs (repeat or comma-separate)")
+    args = parser.parse_args()
+
+    scripts = json.loads((ROOT / "scripting-repo.json").read_text())["scripts"]
+    requested = {slug.strip() for group in args.only or args.exclude or [] for slug in group.split(",")}
+    unknown = requested - {script["slug"] for script in scripts}
+    if unknown:
+        parser.error("unknown slug(s): " + ", ".join(repr(slug) for slug in sorted(unknown)))
+    if args.only is not None:
+        scripts = [script for script in scripts if script["slug"] in requested]
+    elif args.exclude is not None:
+        scripts = [script for script in scripts if script["slug"] not in requested]
+    if not scripts:
+        parser.error("no scripts selected")
+
+    args.output.mkdir(parents=True, exist_ok=True)
+    for script in scripts:
+        pack(script["slug"], script["path"], args.output)
 
 
 main()

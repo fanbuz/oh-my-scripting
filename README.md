@@ -13,6 +13,7 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 | [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fprice-gap.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.2.0 | 2026&#8209;12&#8209;29 |
 | [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fday-off.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;24 |
 | [**Loon&nbsp;Panel&nbsp;Plus&nbsp;·&nbsp;Loon&nbsp;面板&nbsp;Plus**](#loon-panel-plus--loon-面板-plus) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Floon-panel-plus.scripting%22%5D) | Loon&nbsp;MCP | 1.0.4 | 2026&#8209;12&#8209;29 |
+| [**Script&nbsp;Hub&nbsp;·&nbsp;脚本集市**](#script-hub--脚本集市) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.0.0%2Fscript-hub.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.0 | 2026&#8209;12&#8209;29 |
 
 **Free** scripts work in the free version of Scripting. **PRO** scripts need Scripting PRO.<br>标为**免费**的脚本用 Scripting 免费版即可使用，标为 **PRO** 的需要 Scripting PRO。
 
@@ -30,6 +31,7 @@ To paste an address into Scripting instead, use the package itself. The Import l
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/price-gap.scripting
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/day-off.scripting
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/loon-panel-plus.scripting
+https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.0.0/script-hub.scripting
 ```
 
 ## Price Gap | 价差
@@ -70,6 +72,14 @@ Inspired by [Stash Panel](https://github.com/your98k/Stash-Panel) by your98k. [F
 
 **[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Floon-panel-plus.scripting%22%5D)** | [Details · 详细介绍](scripts/Loon%20Panel%20Plus/README.md) | [Source code · 查看源码](scripts/Loon%20Panel%20Plus)
 
+## Script Hub | 脚本集市
+
+Browse official, third-party, and custom script sources. Compare local versions and install updates through Scripting.
+
+浏览官方、第三方和自定义来源，检查本机脚本版本，并通过 Scripting 导入更新。
+
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.0.0%2Fscript-hub.scripting%22%5D)** | [Details · 详细介绍](scripts/Script%20Hub/README.md) | [Source code · 查看源码](scripts/Script%20Hub)
+
 ## Development | 本地开发
 
 Requires Node.js 20 or later. Enable the pre-commit check once after cloning, then sync scripts between your computer and the app:
@@ -101,9 +111,17 @@ When releasing, update the version in `script.json` and the plan, version and da
 
 发布新版本时，请同步更新 `script.json` 中的版本号，以及上方表格中的使用条件、版本和日期。
 
-Pushing a change to `scripts/` packs every script into a `.scripting` file and publishes it in [Releases](https://github.com/fanbuz/oh-my-scripting/releases). The Import links download these files, and GitHub counts each download. The scripts themselves report nothing. To try the packing yourself, run `python3 tools/package.py <output directory>`.
+Changes to Price Gap, Day Off, or Loon Panel Plus publish the three packages together under `packages-<run_number>`. Their import links use GitHub’s latest release.
 
-推送 `scripts/` 中的改动后，每个脚本会自动打包成 `.scripting` 文件，发布到 [Releases](https://github.com/fanbuz/oh-my-scripting/releases)。导入链接下载的就是这些文件，由 GitHub 统计下载次数，脚本本身不上报任何数据。本地试打包可运行 `python3 tools/package.py <输出目录>`。
+推送 Price Gap、Day Off 或 Loon Panel Plus 的改动后，三个脚本会打包发布到 `packages-<run_number>`。对应的导入链接使用 GitHub 的 Latest 发行版。
+
+Script Hub changes use a separate `script-hub-v<version>` release. When changing its script directory, bump the version in `script.json` and update the Script Hub download links in both READMEs.
+
+脚本集市使用独立的 `script-hub-v<version>` 发行版。修改脚本集市目录时，请提升 `script.json` 的版本号，并更新两份 README 的脚本集市下载链接。
+
+GitHub counts package downloads. The scripts themselves report nothing. To build locally, run `python3 tools/package.py <output directory>`. Use `--only script-hub` for the separate package or `--exclude script-hub` for the other three.
+
+由 GitHub 统计安装包下载次数，脚本本身不上报任何数据。本地可运行 `python3 tools/package.py <输出目录>` 试打包。加上 `--only script-hub` 只打包脚本集市，加上 `--exclude script-hub` 打包其余三个脚本。
 
 ## Sensitive data rules | 脱敏规则
 

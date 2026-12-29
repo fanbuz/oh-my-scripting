@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - "scripts/**"
+      - "!scripts/Script Hub/**"
       - scripting-repo.json
       - tools/package.py
       - .github/workflows/release.yml
@@ -34,7 +35,7 @@ jobs:
           node-version: 22
       - run: node tools/check-secrets.mjs
       - name: Pack the scripts
-        run: python3 tools/package.py "$RUNNER_TEMP/packages" | tee "$RUNNER_TEMP/versions"
+        run: python3 tools/package.py "$RUNNER_TEMP/packages" --exclude script-hub | tee "$RUNNER_TEMP/versions"
       - name: Publish them unless nothing changed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,12 +44,30 @@ jobs:
           set -euo pipefail
           digests() { gh api "$1" --jq '.assets[] | (.digest | ltrimstr("sha256:")) + "  " + .name' | sort; }
           cd "$RUNNER_TEMP/packages"
-          sha256sum *.scripting | sort > ../built
+          sha256sum -- *.scripting | sort > ../built
           digests "repos/$GITHUB_REPOSITORY/releases/latest" > ../published 2> /dev/null || true
-          if diff -q ../built ../published > /dev/null; then echo "Nothing changed"; exit 0; fi
-          title="$(date -u +%Y-%m-%d) · $(paste -sd, ../versions | sed 's/,/, /g')"
-          gh release create "$TAG" *.scripting --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "$title" --notes "Packed from $GITHUB_SHA. | 由该提交自动打包。"
-          # Compare checksums instead of downloading, which would add to the download counts.
-          digests "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > ../published
-          diff -u ../built ../published
+          if diff -q ../built ../published > /dev/null; then
+            echo "Nothing changed"
+          else
+            title="$(date -u +%Y-%m-%d) · $(paste -sd, ../versions | sed 's/,/, /g')"
+            gh release create "$TAG" ./*.scripting --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+              --title "$title" --notes "Packed from $GITHUB_SHA. | 由该提交自动打包。"
+            # Compare checksums instead of downloading, which would add to the download counts.
+            digests "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > ../published
+            diff -u ../built ../published
+          fi
+      - name: Verify Latest and check the Discovery window
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          latest="$(gh api "$releases/latest" --jq .tag_name)"
+          if [[ "$latest" != packages-* ]]; then
+            echo "::error::Latest release must use a packages- tag (found $latest)."
+            exit 1
+          fi
+          hub_position="$(gh api "$releases?per_page=20" --jq 'to_entries | map(select(.value.tag_name | startswith("script-hub-v")) | .key + 1) | first // 0')"
+          if (( hub_position > 15 )); then
+            echo "::warning::The newest Script Hub release is at position $hub_position in the 20-release Discovery window."
+          fi

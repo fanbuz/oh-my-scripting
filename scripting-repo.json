@@ -30,6 +30,16 @@
         "network",
         "widget"
       ]
+    },
+    {
+      "slug": "script-hub",
+      "path": "scripts/Script Hub",
+      "tags": [
+        "store",
+        "registry",
+        "manager",
+        "updates"
+      ]
     }
   ]
 }
