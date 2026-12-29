@@ -14,7 +14,7 @@
 
 ## 本项目许可
 
-Loon Panel Plus (v2.0.0) 由 Fanbuz 围绕 Loon 本机 MCP 与 Scripting 原生能力完全独立设计与实现，包含原创的视觉主题体系、组件架构、权限诊断与配置交互。此目录及导入包均未收录 Stash Panel 的源码、图标、图片或安装包。随附的 [MIT 许可证](LICENSE) 仅适用于本项目原创代码，不改变上游条款。
+Loon Panel Plus 由 Fanbuz 围绕 Loon 本机 MCP 与 Scripting 原生能力完全独立设计与实现，包含原创的视觉主题体系、组件架构、权限诊断与配置交互。此目录及导入包均未收录 Stash Panel 的源码、图标、图片或安装包。随附的 [MIT 许可证](LICENSE) 仅适用于本项目原创代码，不改变上游条款。
 
 ## Acknowledgements and terms
 

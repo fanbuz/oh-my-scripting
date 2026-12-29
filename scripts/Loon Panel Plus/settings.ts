@@ -219,7 +219,7 @@ export function saveSecret(value: string): void {
 // Secret-free configuration profile export / import
 // ────────────────────────────────────────────────────────────
 type ExportedProfile = {
-  schema: 2
+  schema: 1
   app: "loon-panel-plus"
   prefs: Omit<Prefs, "style">
   look: Omit<Look, "image">
@@ -230,7 +230,7 @@ export function exportConfigProfile(): string {
   const { style: _legacy, ...prefs } = getPrefs()
   const { image: _localPhoto, ...look } = getLook()
   const profile: ExportedProfile = {
-    schema: 2,
+    schema: 1,
     app: "loon-panel-plus",
     prefs,
     look,
@@ -248,7 +248,7 @@ export function importConfigProfile(raw: string): { prefs: Prefs; look: Look; de
   }
   if (!parsed || typeof parsed !== "object") throw new Error("配置格式无效")
   const obj = parsed as Record<string, unknown>
-  if (obj.app !== "loon-panel-plus" || obj.schema !== 2) throw new Error("未识别到 Loon Panel Plus v2 配置档")
+  if (obj.app !== "loon-panel-plus" || obj.schema !== 1) throw new Error("未识别到有效的 Loon Panel Plus 配置档")
 
   const pIn = (obj.prefs && typeof obj.prefs === "object" ? obj.prefs : {}) as Partial<Prefs>
   if (pIn.port !== undefined && (!Number.isInteger(pIn.port) || pIn.port < 1 || pIn.port > 65535)) {
