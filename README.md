@@ -10,9 +10,9 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 
 | Script&nbsp;·&nbsp;脚本 | Install&nbsp;·&nbsp;安装 | Plan&nbsp;·&nbsp;使用条件 | Version&nbsp;·&nbsp;版本 | Updated&nbsp;·&nbsp;更新日期 |
 | :-- | :-: | :-: | :-: | :-: |
-| [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.1 | 2026&#8209;12&#8209;24 |
-| [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;24 |
-| [**Loon&nbsp;Panel&nbsp;Plus&nbsp;·&nbsp;Loon&nbsp;面板&nbsp;Plus**](#loon-panel-plus--loon-面板-plus) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FLoon%20Panel%20Plus%22%5D) | Loon&nbsp;MCP | 1.0.2 | 2026&#8209;12&#8209;29 |
+| [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fprice-gap.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.1 | 2026&#8209;12&#8209;24 |
+| [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fday-off.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;24 |
+| [**Loon&nbsp;Panel&nbsp;Plus&nbsp;·&nbsp;Loon&nbsp;面板&nbsp;Plus**](#loon-panel-plus--loon-面板-plus) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Floon-panel-plus.scripting%22%5D) | Loon&nbsp;MCP | 1.0.2 | 2026&#8209;12&#8209;29 |
 
 **Free** scripts work in the free version of Scripting. **PRO** scripts need Scripting PRO.<br>标为**免费**的脚本用 Scripting 免费版即可使用，标为 **PRO** 的需要 Scripting PRO。
 
@@ -30,7 +30,9 @@ Compare app and in-app purchase prices across 49 regions, converted to your curr
 
 [![Price Gap widgets | 价差小组件](images/price-gap/sizes.webp)](scripts/Price%20Gap/README.md)
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D)** | [Details · 详细介绍](scripts/Price%20Gap/README.md) | [Source code · 查看源码](scripts/Price%20Gap)
+[![Downloads · 下载次数](https://img.shields.io/github/downloads/fanbuz/oh-my-scripting/price-gap.scripting?label=downloads&color=6236FF)](https://github.com/fanbuz/oh-my-scripting/releases)
+
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fprice-gap.scripting%22%5D)** | [Details · 详细介绍](scripts/Price%20Gap/README.md) | [Source code · 查看源码](scripts/Price%20Gap)
 
 ## Day Off | 上班吗
 
@@ -40,7 +42,9 @@ Do you work tomorrow? See the answer at a glance, including China mainland publi
 
 [![Day Off widgets | 上班吗小组件](images/day-off/moods.webp)](scripts/Day%20Off/README.md)
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D)** | [Details · 详细介绍](scripts/Day%20Off/README.md) | [Source code · 查看源码](scripts/Day%20Off)
+[![Downloads · 下载次数](https://img.shields.io/github/downloads/fanbuz/oh-my-scripting/day-off.scripting?label=downloads&color=6236FF)](https://github.com/fanbuz/oh-my-scripting/releases)
+
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fday-off.scripting%22%5D)** | [Details · 详细介绍](scripts/Day%20Off/README.md) | [Source code · 查看源码](scripts/Day%20Off)
 
 ## Loon Panel Plus | Loon 面板 Plus
 
@@ -52,7 +56,9 @@ Loon 的仪表盘：一眼看清线路快慢，在桌面直接切换节点，随
 
 Inspired by [Stash Panel](https://github.com/your98k/Stash-Panel) by your98k. [Full notice](scripts/Loon%20Panel%20Plus/NOTICE.md)<br>灵感来自 your98k 的 [Stash Panel](https://github.com/your98k/Stash-Panel)。[完整致谢与许可](scripts/Loon%20Panel%20Plus/NOTICE.md)
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FLoon%20Panel%20Plus%22%5D)** | [Details · 详细介绍](scripts/Loon%20Panel%20Plus/README.md) | [Source code · 查看源码](scripts/Loon%20Panel%20Plus)
+[![Downloads · 下载次数](https://img.shields.io/github/downloads/fanbuz/oh-my-scripting/loon-panel-plus.scripting?label=downloads&color=6236FF)](https://github.com/fanbuz/oh-my-scripting/releases)
+
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Floon-panel-plus.scripting%22%5D)** | [Details · 详细介绍](scripts/Loon%20Panel%20Plus/README.md) | [Source code · 查看源码](scripts/Loon%20Panel%20Plus)
 
 ## Development | 本地开发
 
@@ -85,6 +91,10 @@ When releasing, update the version in `script.json` and the plan, version and da
 
 发布新版本时，请同步更新 `script.json` 中的版本号，以及上方表格中的使用条件、版本和日期。
 
+Pushing a change to `scripts/` packs every script into a `.scripting` file and publishes it in [Releases](https://github.com/fanbuz/oh-my-scripting/releases). The Import links download these files, and GitHub counts each download. The scripts themselves report nothing. To try the packing yourself, run `python3 tools/package.py <output directory>`.
+
+推送 `scripts/` 中的改动后，每个脚本会自动打包成 `.scripting` 文件，发布到 [Releases](https://github.com/fanbuz/oh-my-scripting/releases)。导入链接下载的就是这些文件，由 GitHub 统计下载次数，脚本本身不上报任何数据。本地试打包可运行 `python3 tools/package.py <输出目录>`。
+
 ## Sensitive data rules | 脱敏规则
 
 This repository is public. Every script must follow these rules:
@@ -95,7 +105,7 @@ This repository is public. Every script must follow these rules:
 - **No private addresses.** Server URLs, internal hosts and IP addresses must be settings. Use `example.com` or `192.0.2.1` in samples.<br>**不写私有地址。** 服务器地址、内网域名和 IP 一律做成设置项，示例使用 `example.com` 或 `192.0.2.1`。
 - **No personal data.** This covers names, phone numbers, emails, ID numbers, precise locations and local user paths.<br>**不含个人信息。** 包括姓名、手机号、邮箱、证件号、精确位置和本机用户路径。
 - **Check screenshots by hand.** Images are not scanned. Remove personal content and location metadata first.<br>**截图需人工检查。** 图片不会被扫描，提交前请去除个人内容和位置信息。
-- **No packaged scripts.** `.scripting` files cannot be reviewed in a diff, so commit the source instead.<br>**不提交打包文件。** `.scripting` 的内容无法在差异中审查，请提交源码。
+- **No packaged scripts.** `.scripting` files cannot be reviewed in a diff, so commit the source instead. Packages are built from it automatically.<br>**不提交打包文件。** `.scripting` 的内容无法在差异中审查，请提交源码，安装包由源码自动生成。
 
 [`.gitignore`](.gitignore) keeps sensitive files out, and [`tools/check-secrets.mjs`](tools/check-secrets.mjs) checks file contents before each commit and again in CI. To block your own private terms, such as a company domain, list them one per line in `sensitive-terms.local.txt`. That file is never committed.
 

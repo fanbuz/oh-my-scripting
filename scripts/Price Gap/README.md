@@ -1,5 +1,7 @@
 # Price Gap | 价差
 
+[![Downloads · 下载次数](https://img.shields.io/github/downloads/fanbuz/oh-my-scripting/price-gap.scripting?label=downloads&color=6236FF)](https://github.com/fanbuz/oh-my-scripting/releases)
+
 Compare app and in-app purchase prices across 49 regions, converted to your currency and sorted from lowest to highest.
 
 比较 App 与内购在 49 个地区的售价，换算成同一货币后从低到高排列。
@@ -8,7 +10,7 @@ Compare app and in-app purchase prices across 49 regions, converted to your curr
 
 > Images are rendered from the widgets' own code with sample data. Apps and prices are made up.<br>图片由小组件代码配合示例数据生成。其中的 App 与价格均为虚构。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D)** | [All scripts · 全部脚本](../../README.md)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fprice-gap.scripting%22%5D)** | [All scripts · 全部脚本](../../README.md)
 
 ## Features | 功能
 

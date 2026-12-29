@@ -1,5 +1,7 @@
 # Loon Panel Plus | Loon 面板 Plus
 
+[![Downloads · 下载次数](https://img.shields.io/github/downloads/fanbuz/oh-my-scripting/loon-panel-plus.scripting?label=downloads&color=6236FF)](https://github.com/fanbuz/oh-my-scripting/releases)
+
 An instrument panel for Loon: see how fast your route is, switch nodes from the Home Screen, and know how much data you have left.
 
 Loon 的仪表盘：一眼看清线路快慢，在桌面直接切换节点，随时知道流量还剩多少。
@@ -8,7 +10,7 @@ Loon 的仪表盘：一眼看清线路快慢，在桌面直接切换节点，随
 
 > Images are rendered from the widgets' own code with sample data. Nodes, subscriptions and numbers are made up.<br>图片由小组件代码配合示例数据生成。其中的节点、订阅与数值均为虚构。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FLoon%20Panel%20Plus%22%5D)** | [All scripts · 全部脚本](../../README.md)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Floon-panel-plus.scripting%22%5D)** | [All scripts · 全部脚本](../../README.md)
 
 ## Overview | 总览
 

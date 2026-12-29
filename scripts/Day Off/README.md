@@ -1,5 +1,7 @@
 # Day Off | 上班吗
 
+[![Downloads · 下载次数](https://img.shields.io/github/downloads/fanbuz/oh-my-scripting/day-off.scripting?label=downloads&color=6236FF)](https://github.com/fanbuz/oh-my-scripting/releases)
+
 Do you work tomorrow? See the answer at a glance, including China mainland public holidays and make-up workdays.
 
 明天要上班吗？一眼看到答案，已自动算好中国大陆的放假和调休补班。
@@ -8,7 +10,7 @@ Do you work tomorrow? See the answer at a glance, including China mainland publi
 
 > Images are rendered from the widgets' own code with sample data. Holidays come from Apple’s public calendar.<br>图片由小组件代码配合示例数据生成。放假安排来自苹果公开的日历。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D)** | [All scripts · 全部脚本](../../README.md)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fday-off.scripting%22%5D)** | [All scripts · 全部脚本](../../README.md)
 
 ## Features | 功能
 
