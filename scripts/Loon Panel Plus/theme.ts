@@ -62,7 +62,7 @@ const oneInk = (ink: string, backdrop: Color, warning: Color, critical: Color) =
   divider: `rgba(${ink}, 0.16)` as Color,
   brand: `rgba(${ink}, 1)` as Color,
   brandFill: `rgba(${ink}, 0.18)` as Color,
-  upload: `rgba(${ink}, 0.5)` as Color,
+  upload: `rgba(${ink}, 0.72)` as Color,
   warning,
   critical,
 })

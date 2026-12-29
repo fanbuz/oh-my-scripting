@@ -80,25 +80,38 @@ function Amount({ ctx, isUpload, value, size }: { ctx: WidgetCtx; isUpload?: boo
   )
 }
 
-/** A ruler of ticks, shared out between what came down and what went up, in the colors of their arrows. */
-function Balance({ ctx, loon, count }: { ctx: WidgetCtx; loon: LoonData; count: number }) {
-  const { palette } = ctx
-  const { download = 0, upload = 0 } = loon
-  const total = download + upload
-  // Both sides stay visible, however uneven they are.
-  const down = total ? Math.max(1, Math.min(count - 1, Math.round((download / total) * count))) : 0
+type TrackProps = { ctx: WidgetCtx; share: number; color: Paint; count: number; isLower?: boolean }
+
+/** One side of the ruler. Its long ticks point away from the middle. */
+function Track({ ctx, share, color, count, isLower }: TrackProps) {
+  // Something always shows, however little it was.
+  const lit = share > 0 ? Math.max(1, Math.round(share * count)) : 0
+  const alignment = isLower ? "top" : "bottom"
   return (
-    <HStack alignment="bottom" spacing={3} frame={{ maxWidth: "infinity", minHeight: 10, maxHeight: 10 }} accessibilityHidden>
+    <HStack alignment={alignment} spacing={3} frame={{ maxWidth: "infinity", minHeight: 6, maxHeight: 6, alignment }}>
       {Array.from({ length: count }, (_, index) => (
         <RoundedRectangle
           key={index}
           cornerRadius={1}
-          fill={!total ? palette.track : index < down ? palette.brand : palette.upload}
-          frame={{ maxWidth: "infinity", minHeight: 0, maxHeight: index % 6 ? 7 : 10 }}
-          widgetAccentable={index < down}
+          fill={index < lit ? color : ctx.palette.track}
+          frame={{ maxWidth: "infinity", minHeight: 0, maxHeight: index % 6 ? 4 : 6 }}
+          widgetAccentable={index < lit}
         />
       ))}
     </HStack>
+  )
+}
+
+/** A two-track ruler: downloads above, uploads below, each as a share of both together. */
+function Ruler({ ctx, loon, count }: { ctx: WidgetCtx; loon: LoonData; count: number }) {
+  const { palette } = ctx
+  const { download = 0, upload = 0 } = loon
+  const total = download + upload || 1
+  return (
+    <VStack spacing={2} frame={{ maxWidth: "infinity" }} accessibilityHidden>
+      <Track ctx={ctx} share={download / total} color={palette.brand} count={count} />
+      <Track ctx={ctx} share={upload / total} color={palette.upload} count={count} isLower />
+    </VStack>
   )
 }
 
@@ -110,7 +123,7 @@ function Flows({ ctx, loon, size }: { ctx: WidgetCtx; loon: LoonData; size: numb
         <Spacer minLength={0} />
         <Amount ctx={ctx} isUpload value={amount(loon.upload)} size={size} />
       </HStack>
-      <Balance ctx={ctx} loon={loon} count={49} />
+      <Ruler ctx={ctx} loon={loon} count={49} />
     </VStack>
   )
 }
@@ -168,7 +181,7 @@ export function OverviewSmall({ ctx }: { ctx: WidgetCtx }) {
         <Amount ctx={ctx} isUpload value={amount(loon.upload)} size={25} />
       </VStack>
       <Spacer minLength={0} />
-      <Balance ctx={ctx} loon={loon} count={25} />
+      <Ruler ctx={ctx} loon={loon} count={25} />
       <Spacer minLength={0} />
       <HStack font="caption" spacing={6}>
         <Text foregroundStyle={palette.secondary} lineLimit={1}>
