@@ -40,6 +40,16 @@
         "manager",
         "updates"
       ]
+    },
+    {
+      "slug": "wall-gallery",
+      "path": "scripts/Wall Gallery",
+      "tags": [
+        "wallpaper",
+        "photography",
+        "widget",
+        "shortcuts"
+      ]
     }
   ]
 }

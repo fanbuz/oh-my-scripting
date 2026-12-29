@@ -8,6 +8,7 @@ on:
     paths:
       - "scripts/**"
       - "!scripts/Script Hub/**"
+      - "!scripts/Wall Gallery/**"
       - scripting-repo.json
       - tools/package.py
       - .github/workflows/release.yml
@@ -35,7 +36,7 @@ jobs:
           node-version: 22
       - run: node tools/check-secrets.mjs
       - name: Pack the scripts
-        run: python3 tools/package.py "$RUNNER_TEMP/packages" --exclude script-hub | tee "$RUNNER_TEMP/versions"
+        run: python3 tools/package.py "$RUNNER_TEMP/packages" --exclude script-hub,wall-gallery | tee "$RUNNER_TEMP/versions"
       - name: Publish them unless nothing changed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -67,7 +68,11 @@ jobs:
             echo "::error::Latest release must use a packages- tag (found $latest)."
             exit 1
           fi
-          hub_position="$(gh api "$releases?per_page=20" --jq 'to_entries | map(select(.value.tag_name | startswith("script-hub-v")) | .key + 1) | first // 0')"
+          hub_position="$(gh api "$releases?per_page=20" --jq 'to_entries | map(select(.value.tag_name | startswith("script-hub-v")) | .key + 1) | first // 99')"
           if (( hub_position > 15 )); then
             echo "::warning::The newest Script Hub release is at position $hub_position in the 20-release Discovery window."
+          fi
+          gallery_position="$(gh api "$releases?per_page=20" --jq 'to_entries | map(select(.value.tag_name | startswith("wall-gallery-v")) | .key + 1) | first // 99')"
+          if (( gallery_position > 15 )); then
+            echo "::warning::The newest Wall Gallery release is at position $gallery_position in the 20-release Discovery window."
           fi
