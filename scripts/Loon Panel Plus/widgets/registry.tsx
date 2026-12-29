@@ -27,7 +27,7 @@ export const KINDS: WidgetKind[] = [
   {
     id: "overview",
     name: "总览",
-    about: "延迟越低，气球飞得越高。轻点数字重新测速，轻点策略组切换节点。",
+    about: "延迟和流量，颜色表示线路好坏。轻点延迟重新测速，轻点策略组切换节点。",
     needsLoon: true,
     needsActivity: true,
     views: { systemSmall: OverviewSmall, systemMedium: OverviewMedium, systemLarge: OverviewLarge },
