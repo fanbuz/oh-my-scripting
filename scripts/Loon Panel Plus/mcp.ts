@@ -1,15 +1,32 @@
-// Loon iOS MCP. Authentication stays on loopback. Only use typed, known actions.
+// Loon iOS/macOS local loopback MCP client.
+// Authentication stays on 127.0.0.1 and keys remain strictly in Keychain.
 import { fetch } from "scripting"
-import { getApiUrl, getApiSecret } from "./settings"
+import { getApiSecret, getApiUrl } from "./settings"
 
 type Input = { type?: string; enum?: (string | number)[] }
 type Tool = { name: string; inputSchema?: { properties?: Record<string, Input>; required?: string[] } }
 export type Tools = { time: number; listed: boolean; list: Tool[] }
 type Args = Record<string, string | number | boolean>
 type Action = { name: string; args: Args }
-const key = "loonplus.tools"
+
+export type Capabilities = {
+  listed: boolean
+  status: boolean
+  policies: boolean
+  policyDetail: boolean
+  stats: boolean
+  policyStats: boolean
+  memory: boolean
+  domains: boolean
+  benchmark: boolean
+  select: boolean
+  mode: boolean
+}
+
+const TOOLS_KEY = "loonplus.tools"
 let serial = 0
-export const forgetTools = () => Storage.remove(key)
+
+export const forgetTools = () => Storage.remove(TOOLS_KEY)
 
 export function decode(text: string, id: number): any {
   const raw = text.trim()
@@ -23,7 +40,7 @@ export function decode(text: string, id: number): any {
           .join("\n"),
       )
   for (const packet of packets) {
-    let value
+    let value: any
     try {
       value = JSON.parse(packet)
     } catch {
@@ -31,15 +48,25 @@ export function decode(text: string, id: number): any {
     }
     if (value && String(value.id) === String(id) && (value.result || value.error)) return value
   }
-  throw new Error("未收到有效的 MCP 回复，请核对地址与端口")
+  throw new Error("未收到有效的 MCP 回复，请核对本机端口")
 }
-function failure(tool: string, message: string) {
-  if (/retention_disabled|request_enable|request.*disabled|请求记录.*[关未]/i.test(message)) return new Error("请求记录未开启，流量暂不可用")
-  if (/unauthori[sz]ed|authentication|invalid.token|鉴权/i.test(message)) return new Error("MCP 鉴权失败，请检查密钥")
-  if (/denied|permission|forbidden|disabled|权限/i.test(message)) return new Error("Loon 未授权 " + tool)
-  if (/not found|unknown tool|not supported/i.test(message)) return new Error("当前 Loon 未提供 " + tool)
-  return new Error("Loon 调用失败 · " + tool)
+
+function failure(tool: string, message: string): Error {
+  if (/retention_disabled|request_enable|request.*disabled|请求记录.*[关未]/i.test(message)) {
+    return new Error("Loon 未开启请求记录，统计项暂不可用")
+  }
+  if (/unauthori[sz]ed|authentication|invalid.token|鉴权/i.test(message)) {
+    return new Error("MCP 密钥鉴权失败，请检查设置")
+  }
+  if (/denied|permission|forbidden|disabled|权限/i.test(message)) {
+    return new Error(`Loon 未授权 ${tool}`)
+  }
+  if (/not found|unknown tool|not supported/i.test(message)) {
+    return new Error(`当前 Loon 版本未提供 ${tool}`)
+  }
+  return new Error(`Loon 调用失败 · ${tool}`)
 }
+
 async function rpc(method: string, params: any, timeout: number) {
   const id = ++serial
   const name = params.name || "tools/list"
@@ -62,18 +89,19 @@ async function rpc(method: string, params: any, timeout: number) {
   } catch {
     throw new Error("无法连接本机 Loon，请检查 MCP 开关与端口")
   }
-  if (res.status === 401 || res.status === 403) throw new Error("MCP 鉴权失败，请检查密钥或权限")
-  if (!res.ok) throw new Error("Loon MCP HTTP " + res.status)
+  if (res.status === 401 || res.status === 403) throw new Error("MCP 鉴权失败，请检查密钥与权限")
+  if (!res.ok) throw new Error(`Loon MCP HTTP ${res.status}`)
   let raw: string
   try {
     raw = await res.text()
   } catch {
-    throw new Error("无法读取 MCP 回复")
+    throw new Error("无法读取 MCP 响应内容")
   }
   const packet = decode(raw, id)
   if (packet.error || packet.result?.isError) throw failure(name, JSON.stringify(packet.error || packet.result?.content))
   return packet.result
 }
+
 export async function mcp(name: string, args: Args = {}, timeout = 5): Promise<any> {
   const result = await rpc("tools/call", { name, arguments: args }, timeout)
   let value = result.structuredContent
@@ -83,16 +111,17 @@ export async function mcp(name: string, args: Args = {}, timeout = 5): Promise<a
       value = JSON.parse(text)
     } catch {
       if (/failed|error|disabled|denied|失败|权限/i.test(text)) throw failure(name, text)
-      // Some write tools return a plain acknowledgement. Readback is mandatory.
+      // Some write tools return a plain acknowledgement; caller performs readback.
       value = {}
     }
   }
   if (value?.error || value?.success === false || value?.ok === false) throw failure(name, JSON.stringify(value))
   return value?.data && typeof value.data === "object" && !value.items ? value.data : value
 }
+
 export async function discover(force = false): Promise<Tools> {
-  const cached = Storage.get(key) as Tools | null
-  if (!force && cached && Date.now() - cached.time < 600000) return cached
+  const cached = Storage.get<Tools>(TOOLS_KEY)
+  if (!force && cached && Date.now() - cached.time < 600_000) return cached
   const list: Tool[] = []
   let cursor = ""
   try {
@@ -111,13 +140,14 @@ export async function discover(force = false): Promise<Tools> {
       if (!r.nextCursor || cursor === r.nextCursor) break
       cursor = r.nextCursor
     }
-    const result = { time: Date.now(), listed: true, list }
-    Storage.set(key, result)
+    const result: Tools = { time: Date.now(), listed: true, list }
+    Storage.set(TOOLS_KEY, result)
     return result
   } catch {
     return { time: Date.now(), listed: false, list: [] }
   }
 }
+
 function match(tools: Tools, allowed: string[], fields: string[][], values: string[]): Action | undefined {
   for (const tool of tools.list) {
     if (!allowed.includes(tool.name)) continue
@@ -130,21 +160,24 @@ function match(tools: Tools, allowed: string[], fields: string[][], values: stri
     if (Object.keys(args).length === fields.length && tool.inputSchema?.required?.every((k) => k in args)) return { name: tool.name, args }
   }
 }
-const groups = ["group", "groupName", "policyGroup", "policyGroupName", "policyName", "name"]
-export function details(tools: Tools, group: string) {
+
+const GROUP_FIELDS = ["group", "groupName", "policyGroup", "policyGroupName", "policyName", "name"]
+
+export function details(tools: Tools, group: string): Action | undefined {
   return match(
     tools,
     ["loon_policy_get", "loon_policy_info", "loon_policy_detail", "loon_policy_group_get", "loon_group_get"],
-    [[...groups, "policy"]],
+    [[...GROUP_FIELDS, "policy"]],
     [group],
   )
 }
-export function selection(tools: Tools, group: string, node: string) {
+
+export function selection(tools: Tools, group: string, node: string): Action | undefined {
   return match(
     tools,
     ["loon_policy_select", "loon_policy_group_select", "loon_policy_switch", "loon_policy_set", "loon_group_select", "loon_policy_set_selected"],
     [
-      [...groups, "policy"],
+      [...GROUP_FIELDS, "policy"],
       [
         "node",
         "nodeName",
@@ -164,11 +197,13 @@ export function selection(tools: Tools, group: string, node: string) {
     [group, node],
   )
 }
+
 export function modeArgument(tools: Tools, mode: number): Action | undefined {
   if (![0, 1, 2].includes(mode)) return
   for (const tool of tools.list) {
-    if (!["loon_mode_set", "loon_mode_switch", "loon_flow_mode_set", "loon_set_flow_mode", "loon_set_mode", "loon_mode_set_flow"].includes(tool.name))
+    if (!["loon_mode_set", "loon_mode_switch", "loon_flow_mode_set", "loon_set_flow_mode", "loon_set_mode", "loon_mode_set_flow"].includes(tool.name)) {
       continue
+    }
     const props = tool.inputSchema?.properties ?? {}
     const k = ["flowMode", "mode", "flow", "runningMode"].find((x) => x in props)
     if (!k || !tool.inputSchema?.required?.every((x) => x === k)) continue
@@ -177,5 +212,26 @@ export function modeArgument(tools: Tools, mode: number): Action | undefined {
     const val = spec.enum?.find((v) => typeof v === "string" && names.includes(v.toLowerCase()))
     if (val !== undefined) return { name: tool.name, args: { [k]: val } }
     if (spec.type === "string" && !spec.enum) return { name: tool.name, args: { [k]: names[0] } }
+  }
+}
+
+export function hasTool(tools: Tools, name: string): boolean {
+  return !tools.listed || tools.list.some((t) => t.name === name)
+}
+
+export function inspectCapabilities(tools: Tools, modeKnown: boolean): Capabilities {
+  const statsTool = tools.list.find((t) => t.name === "loon_request_stats")
+  return {
+    listed: tools.listed,
+    status: true,
+    policies: hasTool(tools, "loon_policy_list"),
+    policyDetail: !tools.listed || Boolean(details(tools, "")),
+    stats: hasTool(tools, "loon_request_stats"),
+    policyStats: !tools.listed || Boolean(statsTool?.inputSchema?.properties?.policy),
+    memory: hasTool(tools, "loon_memory"),
+    domains: hasTool(tools, "loon_request_top"),
+    benchmark: hasTool(tools, "loon_benchmark_node"),
+    select: Boolean(selection(tools, "", "")),
+    mode: modeKnown && [0, 1, 2].every((i) => Boolean(modeArgument(tools, i))),
   }
 }

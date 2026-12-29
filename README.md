@@ -12,7 +12,7 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 | :-- | :-: | :-: | :-: | :-: |
 | [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FPrice%20Gap%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.1 | 2026&#8209;12&#8209;24 |
 | [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FDay%20Off%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;24 |
-| [**Loon&nbsp;Panel&nbsp;Plus&nbsp;·&nbsp;Loon&nbsp;面板&nbsp;Plus**](#loon-panel-plus--loon-面板-plus) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FLoon%20Panel%20Plus%22%5D) | Loon&nbsp;MCP | 1.0.0 | 2026&#8209;12&#8209;29 |
+| [**Loon&nbsp;Panel&nbsp;Plus&nbsp;·&nbsp;Loon&nbsp;面板&nbsp;Plus**](#loon-panel-plus--loon-面板-plus) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Ftree%2Fmain%2Fscripts%2FLoon%20Panel%20Plus%22%5D) | Loon&nbsp;MCP | 2.0.0 | 2026&#8209;12&#8209;29 |
 
 **Free** scripts work in the free version of Scripting. **PRO** scripts need Scripting PRO.<br>标为**免费**的脚本用 Scripting 免费版即可使用，标为 **PRO** 的需要 Scripting PRO。
 
@@ -54,17 +54,17 @@ Do you work tomorrow? See the answer at a glance, including China mainland publi
 
 ## Loon Panel Plus | Loon 面板 Plus
 
-See Loon's current mode, your favorite routes and request traffic on the Home or Lock Screen. Run a latency test on demand. The panel offers mode and node changes only when it recognizes compatible tools on the device.
+An atmospheric Loon MCP dashboard with live telemetry, in-widget policy switching, multi-subscription tracking, 18 Home and Lock Screen widget styles, 6 curated themes plus custom photo backdrops, and Control Center actions.
 
-在桌面或锁屏查看 Loon 模式、常用线路和请求流量，按需测速。面板仅在识别到兼容接口时提供模式和节点切换，操作前会请您确认。
+清透遥测风格的 Loon 本机 MCP 面板，集成实时引擎遥测、桌面原地切换策略组、多订阅用量分析、18 款桌面与锁屏小组件、6 套精选主题与自定义相册壁纸，并支持控制中心快捷按钮与开关。
 
-1. Enable **local MCP** in Loon. In the script's Settings, enter the matching port (default `9270`) and key. Start with read permissions.<br>在 Loon 中启用**本机 MCP**。运行脚本，在「设置」填写与 Loon 一致的端口（默认 `9270`）与密钥。建议先开放读取权限。
-2. Pick a primary group and pin favorites under 策略. For a single policy's traffic, enter its exact name under 设置 → 关注策略流量. The panel never enables request retention. Totals cover the records Loon retains.<br>在「策略」选择主策略组，把常用线路加到收藏。单独统计某条策略的流量，可在「设置 → 关注策略流量」填写准确名称。流量只统计 Loon 保留的请求记录，面板不会自行开启记录。
-3. Add a Scripting widget and choose Loon Panel Plus. Leave the parameter empty for the default style, or use `overview`, `lines`, `traffic` or `plan`.<br>添加 Scripting 小组件并选择「Loon 面板 Plus」。参数留空跟随面板设置，或填 `overview`（总览）、`lines`（常用线路）、`traffic`（请求统计）、`plan`（订阅用量）。
+- **Guided connection & capability matrix.** Enable **local MCP** in Loon, open **工坊 → 本机 MCP 连接与权限**, enter your port (default `9270`) and Keychain-stored key, then probe live permissions across status, policies, traffic stats, memory, benchmarking, and switching.<br>**引导式连接与权限矩阵。** 在 Loon 中开启**本机 MCP**，进入「工坊 → 本机 MCP 连接与权限」填写端口（默认 `9270`）与密钥并一键探测权限。面板绝不自动开启请求记录，未授权操作自动降级为只读。
+- **Visual widget & theme studio.** Preview all 6 sizes with live or demo data in **工坊**, choose from 6 adaptive themes (冰川、沧海、曜石、晨岚、鸢尾、素净) or a custom solid/photo backdrop, and set a per-size default with one-tap parameter copy. Supports iOS transparent/tinted widgets (`isClear`).<br>**小组件与主题工坊。** 在「工坊」用真实或演示数据实时预览小/中/大号与锁屏样式，挑选 6 套自适应双色主题或自定义相册壁纸，一键设为默认并复制参数（如 `中·驾驶舱`、`cockpit`、`routes`、`matrix`、`trend`、`command`；兼容旧版 `overview`/`lines`/`traffic`/`plan`）。
+- **Route control & smart subscriptions.** Pin and reorder favorite policy groups, benchmark nodes on demand, track a single policy's traffic, and add subscriptions via HTTPS URL, manual entry, or batch clipboard import (Loon `[Remote Proxy]`, Clash/Stash `proxy-providers` YAML, or plain links). Export and restore non-secret preferences as JSON.<br>**线路掌控与多格式订阅。** 支持常用策略置顶排序、按需单节点测速与历史波形、单策略流量追踪，以及链接 / 手动 / 批量粘贴导入订阅与无密钥配置档备份恢复。
 
-**Privacy.** The key and optional HTTPS subscription URLs stay in Keychain. The script contacts a subscription provider only when adding or manually refreshing a plan. It reads the `Subscription-Userinfo` header. Widgets reuse the latest sample. Group names, usage and latency samples are cached locally.
+**Privacy.** The MCP key and HTTPS subscription URLs stay strictly in Keychain and are never included in exported JSON profiles. Manual subscriptions are never contacted in the background; automatic plans follow your chosen interval.
 
-**隐私。** 密钥和可选的 HTTPS 订阅地址存入钥匙串。只有添加或手动刷新订阅时才访问订阅服务，读取 `Subscription-Userinfo` 响应头。小组件使用最近一次采样。组名、用量与测速记录保存在本机。
+**隐私。** MCP 密钥与 HTTPS 订阅链接仅保存在 iOS 钥匙串中，不会写入普通配置或导出的 JSON 备份。手动订阅绝不后台联网，自动订阅严格按设定间隔刷新。
 
 **Acknowledgements · 致谢** — [Stash Panel v1.1.7 by your98k](https://github.com/your98k/Stash-Panel/blob/ddc655bc02d6a2c88ff2dc917d5746077ec66381/panels/stash-panel/README.md) inspired the design. Its stated terms are personal learning and use only. No open-source license was identified for that version. MIT covers our independent implementation only.<br>感谢 **your98k 的 Stash Panel** 提供设计参考。原作者声明「仅供个人学习与自用。」该版本未标明开源许可证。本仓库的 MIT 许可仅适用于独立实现的原创内容。[Full notice · 完整致谢与许可](scripts/Loon%20Panel%20Plus/NOTICE.md)
 

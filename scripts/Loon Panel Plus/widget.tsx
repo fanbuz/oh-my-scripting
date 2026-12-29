@@ -1,67 +1,71 @@
-import { Script, Text, VStack, Widget } from "scripting"
-import { Board, surface } from "./board"
-import { cachedLoon, currentNode, loadLoon, LoonData, modes, shownGroups } from "./loon"
-import { Plan, plans } from "./plans"
-import { bytes, getPrefs, Style, widgetStyle } from "./settings"
+import { Widget } from "scripting"
+import { cachedLoon, consumeForceRefresh, loadLoon, LoonData, readActionNote, recentLoon } from "./loon"
+import { checkPlanAlerts, listPlanViews, PlanView, syncDuePlans } from "./plans"
+import { Family, getLook, getPrefs } from "./settings"
+import { renderWidget, resolveWidgetStyle } from "./widgets/registry"
 
-function Lock({ style, data: d, plan }: { style: Style; data: LoonData | null; plan?: Plan }) {
-  const url = Script.createRunURLScheme(Script.name, { page: style === "plan" ? "订阅" : "面板" })
-  const quota = style === "plan"
-  const first = d && shownGroups(d, getPrefs())[0]
-  const title = quota ? "剩余额度" : d?.stale ? "上次记录" : modes[d?.mode ?? -1] || "Loon"
-  const value = quota
-    ? plan
-      ? bytes(Math.max(0, plan.total - plan.used))
-      : "请添加订阅"
-    : !d
-      ? "检查 MCP"
-      : style === "traffic"
-        ? "↓ " + bytes(d.download)
-        : style === "lines" && first
-          ? first.leaf
-          : currentNode(d)
-  if (Widget.family === "accessoryInline") return <Text widgetURL={url}>{title + " · " + value}</Text>
-  if (Widget.family === "accessoryCircular")
-    return (
-      <Text font="caption" minScaleFactor={0.5} lineLimit={2} widgetURL={url}>
-        {quota && plan ? Math.round((plan.used * 100) / plan.total) + "%" : d?.stale ? "缓存" : quota || style === "traffic" ? value : title}
-      </Text>
-    )
-  return (
-    <VStack alignment="leading" spacing={2} widgetURL={url}>
-      <Text font="caption">{title}</Text>
-      <Text font="headline" lineLimit={1} minScaleFactor={0.6}>
-        {value}
-      </Text>
-    </VStack>
-  )
-}
-async function run() {
-  const style = widgetStyle(Widget.parameter)
-  const size = Widget.family === "systemSmall" ? "small" : Widget.family === "systemMedium" ? "medium" : "large"
-  const plan = plans()[0]
-  let data: LoonData | null = null,
-    error = ""
-  if (style !== "plan") {
-    const recent = Storage.get<LoonData>("loonplus.snapshot")
-    if (recent && Date.now() - recent.t < 60000 && !Storage.get("loonplus.force")) {
-      data = recent
-    } else {
-      Storage.remove("loonplus.force")
-      const result = await Promise.race([loadLoon(), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 9500))])
-      data = result ? result.data : cachedLoon()
-      error = result ? result.error : "读取超时"
-    }
-    const note = Storage.get<{ t: number; text: string }>("loonplus.note")
-    if (note && Date.now() - note.t < 60000) error = note.text
+function normalizeFamily(raw: string): Family {
+  if (raw === "systemExtraLarge") return "systemLarge"
+  if (
+    raw === "systemSmall" ||
+    raw === "systemMedium" ||
+    raw === "systemLarge" ||
+    raw === "accessoryCircular" ||
+    raw === "accessoryRectangular" ||
+    raw === "accessoryInline"
+  ) {
+    return raw
   }
-  const view = Widget.family.startsWith("accessory") ? (
-    <Lock style={style} data={data} plan={plan} />
-  ) : (
-    <VStack widgetBackground={surface} frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
-      <Board style={style} size={size} data={data} plan={plan} error={error} />
-    </VStack>
-  )
-  Widget.present(view, { policy: "after", date: new Date(Date.now() + getPrefs().refresh * 60000) })
+  return "systemMedium"
 }
+
+async function run() {
+  const prefs = getPrefs()
+  const look = getLook()
+  const family = normalizeFamily(Widget.family)
+  const style = resolveWidgetStyle(Widget.parameter, family, prefs.style)
+  const forced = consumeForceRefresh()
+
+  let loon: LoonData | null = null
+  let loonErr = ""
+  if (style.needsLoon) {
+    const freshCache = !forced ? recentLoon(55_000) : null
+    if (freshCache) {
+      loon = freshCache
+    } else {
+      const result = await Promise.race([
+        loadLoon(),
+        new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 9_000)),
+      ])
+      loon = result ? result.data : cachedLoon()
+      loonErr = result ? result.error : "读取超时"
+    }
+  }
+
+  let plans: PlanView[] = listPlanViews()
+  if (style.needsPlans || plans.some((p) => p.every > 0)) {
+    const synced = await Promise.race([
+      syncDuePlans(false).catch(() => plans),
+      new Promise<PlanView[]>((resolve) => setTimeout(() => resolve(plans), 7_000)),
+    ])
+    plans = synced
+    await checkPlanAlerts(plans, prefs.alerts).catch(() => {})
+  }
+
+  const view = renderWidget(style, family, {
+    inApp: false,
+    loon,
+    loonErr,
+    plans,
+    look,
+    prefs,
+    note: readActionNote(),
+  })
+
+  Widget.present(view, {
+    policy: "after",
+    date: new Date(Date.now() + prefs.refresh * 60_000),
+  })
+}
+
 run()

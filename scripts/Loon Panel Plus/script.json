@@ -4,15 +4,15 @@
     "en": "Loon Panel Plus",
     "zh": "Loon 面板 Plus"
   },
-  "description": "Loon dashboard with pinned routes, manual latency tests, subscription usage and widgets. Inspired by your98k’s Stash Panel.",
+  "description": "Atmospheric Loon MCP dashboard, policy switcher, subscription tracker, widget studio and Control Center widgets. Design inspired by your98k’s Stash Panel.",
   "localizedDescriptions": {
-    "en": "Loon dashboard with pinned routes, manual latency tests, subscription usage and widgets. Inspired by your98k’s Stash Panel.",
-    "zh": "通过本机 MCP 查看 Loon 线路、手动测速和请求统计，管理订阅用量，支持桌面与锁屏小组件。设计参考 your98k 的 Stash Panel。"
+    "en": "Atmospheric Loon MCP dashboard, policy switcher, subscription tracker, widget studio and Control Center widgets. Design inspired by your98k’s Stash Panel.",
+    "zh": "清透遥测风格的 Loon 本机 MCP 面板：支持 6 套主题与自定义壁纸、18 款桌面与锁屏小组件、桌面原地切组、可视化权限诊断与多格式订阅追踪。设计参考 your98k 的 Stash Panel。"
   },
-  "version": "1.0.0",
+  "version": "2.0.0",
   "entry": "index.tsx",
-  "icon": "network",
-  "color": "rgba(9, 107, 99, 1)",
+  "icon": "gauge.with.dots.needle.67percent",
+  "color": "rgba(11, 107, 203, 1)",
   "author": {
     "name": "Fanbuz",
     "github": "fanbuz"
