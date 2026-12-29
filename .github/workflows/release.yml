@@ -1,0 +1,54 @@
+name: Release packages
+
+# Packs the scripts whenever one changes. The Import links download these packages, and GitHub counts each download.
+# The script library only uses a package that is newer than the script's last commit.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - scripting-repo.json
+      - tools/package.py
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'fanbuz/oh-my-scripting' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/check-secrets.mjs
+      - name: Pack the scripts
+        run: python3 tools/package.py "$RUNNER_TEMP/packages" | tee "$RUNNER_TEMP/versions"
+      - name: Publish them unless nothing changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: packages-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          digests() { gh api "$1" --jq '.assets[] | (.digest | ltrimstr("sha256:")) + "  " + .name' | sort; }
+          cd "$RUNNER_TEMP/packages"
+          sha256sum *.scripting | sort > ../built
+          digests "repos/$GITHUB_REPOSITORY/releases/latest" > ../published 2> /dev/null || true
+          if diff -q ../built ../published > /dev/null; then echo "Nothing changed"; exit 0; fi
+          title="$(date -u +%Y-%m-%d) · $(paste -sd, ../versions | sed 's/,/, /g')"
+          gh release create "$TAG" *.scripting --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "$title" --notes "Packed from $GITHUB_SHA. | 由该提交自动打包。"
+          # Compare checksums instead of downloading, which would add to the download counts.
+          digests "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > ../published
+          diff -u ../built ../published
