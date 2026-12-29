@@ -60,10 +60,11 @@ function Photo({ path, blur, dim }: { path: string; blur: number; dim: number })
   )
 }
 
-export function Canvas({ ctx, page, children }: { ctx: WidgetCtx; page: Page; children?: any }) {
+/** `isBleed` is for content that reaches the edges and sets its own margins. */
+export function Canvas({ ctx, page, isBleed, children }: { ctx: WidgetCtx; page: Page; isBleed?: boolean; children?: any }) {
   const { background, photo } = ctx.palette
   const content = (
-    <VStack spacing={0} padding={MARGIN} frame={FILL} background={photo ? <Photo {...photo} /> : undefined}>
+    <VStack spacing={0} padding={isBleed ? 0 : MARGIN} frame={FILL} background={photo ? <Photo {...photo} /> : undefined}>
       {children}
     </VStack>
   )

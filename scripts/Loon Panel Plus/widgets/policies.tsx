@@ -24,31 +24,6 @@ function OpenGroup({ ctx, loon, group, children }: { ctx: WidgetCtx; loon: LoonD
   )
 }
 
-/** Up to four groups side by side. */
-export function GroupRow({ ctx, loon, groups }: { ctx: WidgetCtx; loon: LoonData; groups: Group[] }) {
-  const { palette } = ctx
-  return (
-    <HStack spacing={10}>
-      {pad(groups.slice(0, 4), 4).map((group, index) =>
-        group ? (
-          <OpenGroup key={group.name} ctx={ctx} loon={loon} group={group}>
-            <VStack alignment="leading" spacing={1} frame={{ maxWidth: "infinity", alignment: "leading" }} contentShape="rect" accessibilityElement="combine">
-              <Text font="caption2" foregroundStyle={palette.secondary} lineLimit={1}>
-                {group.name}
-              </Text>
-              <Text font="footnote" fontWeight="semibold" foregroundStyle={group.gone ? palette.warning : palette.primary} lineLimit={1} minScaleFactor={0.9}>
-                {group.gone ? "已失效" : nodeName(group.leaf)}
-              </Text>
-            </VStack>
-          </OpenGroup>
-        ) : (
-          <VStack key={`empty-${index}`} frame={{ maxWidth: "infinity" }} />
-        ),
-      )}
-    </HStack>
-  )
-}
-
 function GroupCell({ ctx, loon, group, isWide }: { ctx: WidgetCtx; loon: LoonData; group: Group; isWide?: boolean }) {
   const { palette } = ctx
   const result = group.gone ? undefined : loon.nodes[group.leaf]
@@ -88,12 +63,12 @@ function GroupCell({ ctx, loon, group, isWide }: { ctx: WidgetCtx; loon: LoonDat
   )
 }
 
-export function GroupGrid({ ctx, loon, rows, columns = 2, groups = shownGroups(loon, ctx.prefs) }: { ctx: WidgetCtx; loon: LoonData; rows: number; columns?: number; groups?: Group[] }) {
+export function GroupGrid({ ctx, loon, rows, columns = 2, groups = shownGroups(loon, ctx.prefs), spacing = 20 }: { ctx: WidgetCtx; loon: LoonData; rows: number; columns?: number; groups?: Group[]; spacing?: number }) {
   const shown = groups.slice(0, rows * columns)
   return (
-    <VStack spacing={10} frame={{ maxWidth: "infinity" }}>
+    <VStack spacing={10} frame={{ maxWidth: "infinity" }} fixedSize={{ horizontal: false, vertical: true }}>
       {chunk(shown, columns).map((row) => (
-        <HStack key={row[0].name} spacing={20}>
+        <HStack key={row[0].name} spacing={spacing}>
           {pad(row, columns).map((group, index) =>
             group ? <GroupCell key={group.name} ctx={ctx} loon={loon} group={group} /> : <VStack key={`empty-${index}`} frame={{ maxWidth: "infinity" }} />,
           )}

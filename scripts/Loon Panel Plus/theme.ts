@@ -5,6 +5,8 @@ import type { Look } from "./settings"
 
 export type Paint = Color | DynamicShapeStyle
 
+export type SkyState = "clear" | "slow" | "failed" | "idle"
+
 export type Palette = {
   primary: Paint
   secondary: Paint
@@ -20,6 +22,10 @@ export type Palette = {
   brandFill: Paint
   /** Uploads, next to downloads in the brand color. Not orange or red, which mean trouble. */
   upload: Paint
+  /** The large panel whose color tells the state from afar. */
+  sky: Record<SkyState, Paint>
+  skyInk: Paint
+  skyInkSecondary: Paint
   warning: Paint
   critical: Paint
   /** `null` where the system draws the background. */
@@ -31,6 +37,26 @@ export type Palette = {
 export const WARNING: Paint = { light: "#B25000", dark: "systemOrange" }
 export const CRITICAL: Paint = { light: "#D70015", dark: "systemRed" }
 
+const vertical = (top: Color, bottom: Color) => ({
+  gradient: [
+    { color: top, location: 0 },
+    { color: bottom, location: 1 },
+  ],
+  startPoint: { x: 0.2, y: 0 },
+  endPoint: { x: 0.6, y: 1 },
+})
+
+const DAY: Record<SkyState, [Color, Color]> = { clear: ["#8259FF", "#4F22E0"], slow: ["#B56807", "#7F4200"], failed: ["#D6424B", "#96141F"], idle: ["#7A7A88", "#50505C"] }
+const NIGHT: Record<SkyState, [Color, Color]> = { clear: ["#5F3BE0", "#2A1480"], slow: ["#A8620A", "#5C3000"], failed: ["#B02F39", "#5E0D15"], idle: ["#4C4C57", "#26262D"] }
+
+const skies = (day: typeof DAY): Pick<Palette, "sky" | "skyInk" | "skyInkSecondary"> => ({
+  sky: Object.fromEntries(Object.entries(NIGHT).map(([state, night]) => [state, { light: vertical(...day[state as SkyState]), dark: vertical(...night) }])) as Palette["sky"],
+  skyInk: "#FFFFFF",
+  skyInkSecondary: "rgba(255, 255, 255, 0.78)",
+})
+
+const flatSky = (paint: Paint, ink: Paint, secondary: Paint) => ({ sky: { clear: paint, slow: paint, failed: paint, idle: paint }, skyInk: ink, skyInkSecondary: secondary })
+
 const LOON = {
   brand: { light: "#6236FF", dark: "#A78BFF" },
   brandFill: { light: "rgba(98, 54, 255, 0.12)", dark: "rgba(167, 139, 255, 0.2)" },
@@ -39,6 +65,7 @@ const LOON = {
 
 const SYSTEM: Palette = {
   ...LOON,
+  ...skies(DAY),
   primary: "label",
   secondary: "secondaryLabel",
   accent: "systemBlue",
@@ -63,6 +90,7 @@ const oneInk = (ink: string, backdrop: Color, warning: Color, critical: Color) =
   brand: `rgba(${ink}, 1)` as Color,
   brandFill: `rgba(${ink}, 0.18)` as Color,
   upload: `rgba(${ink}, 0.72)` as Color,
+  ...flatSky(`rgba(${ink}, 0.12)`, `rgba(${ink}, 1)`, `rgba(${ink}, 0.78)`),
   warning,
   critical,
 })
@@ -78,6 +106,7 @@ const OBSIDIAN: Palette = {
   brand: LOON.brand.dark,
   brandFill: LOON.brandFill.dark,
   upload: LOON.upload.dark,
+  ...skies(NIGHT),
   background: STONE,
 }
 
@@ -112,7 +141,7 @@ function shade(color: Color): Paint {
 
 /** `isClear` is for widgets where the wallpaper shows through instead of a background of ours. */
 export function paletteOf(look: Look, isClear = false): Palette {
-  if (isClear) return { ...SYSTEM, accent: "label", onAccent: "systemBackground", brand: "label", brandFill: "tertiarySystemFill", upload: "secondaryLabel", warning: "systemOrange", critical: "systemRed", background: null }
+  if (isClear) return { ...SYSTEM, accent: "label", onAccent: "systemBackground", brand: "label", brandFill: "tertiarySystemFill", upload: "secondaryLabel", ...flatSky("quaternarySystemFill", "label", "secondaryLabel"), warning: "systemOrange", critical: "systemRed", background: null }
   if (look.background === "system") return { ...SYSTEM, accent: look.accent }
   if (look.background === "photo") {
     return { ...oneInk("255, 255, 255", "#1C1C1E", AMBER, RED), background: "#1C1C1E", photo: { path: look.photo, blur: look.blur, dim: look.dim } }
