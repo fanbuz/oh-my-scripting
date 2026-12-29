@@ -72,7 +72,8 @@ export function AppearancePage({ app }: { app: AppState }) {
         <Section header={<Text>照片</Text>}>
           <Button title="更换照片" action={() => void pickPhoto()} />
           <LabeledSlider title="模糊" value={look.blur} max={24} onChanged={(blur) => app.updateLook({ blur })} />
-          <LabeledSlider title="变暗" value={look.dim} max={0.7} onChanged={(dim) => app.updateLook({ dim })} />
+          {/* The native slider uses whole steps. Store the selected percentage as opacity. */}
+          <LabeledSlider title="变暗" value={Math.round(look.dim * 100)} max={70} onChanged={(percent) => app.updateLook({ dim: percent / 100 })} />
         </Section>
       ) : null}
     </List>
@@ -83,7 +84,7 @@ function LabeledSlider({ title, value, max, onChanged }: { title: string; value:
   return (
     <HStack spacing={16}>
       <Text>{title}</Text>
-      <Slider min={0} max={max} value={value} onChanged={onChanged} accessibilityLabel={title} />
+      <Slider min={0} max={max} step={1} value={value} onChanged={onChanged} accessibilityLabel={title} />
     </HStack>
   )
 }
