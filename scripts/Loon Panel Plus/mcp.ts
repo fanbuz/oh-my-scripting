@@ -58,6 +58,9 @@ function failure(tool: string, message: string): Error {
   if (/unauthori[sz]ed|authentication|invalid.token|鉴权/i.test(message)) {
     return new Error("MCP 密钥鉴权失败，请检查设置")
   }
+  if (/ambiguous/i.test(message)) {
+    return new Error("有重名的节点，Loon 不知道该测哪一个")
+  }
   if (/denied|permission|forbidden|disabled|权限/i.test(message)) {
     return new Error(`Loon 未授权 ${tool}`)
   }
@@ -112,7 +115,7 @@ export async function mcp(name: string, args: Args = {}, timeout = 5): Promise<a
     } catch {
       if (/failed|error|disabled|denied|失败|权限/i.test(text)) throw failure(name, text)
       // Some write tools return a plain acknowledgement; caller performs readback.
-      value = {}
+      value = { text }
     }
   }
   if (value?.error || value?.success === false || value?.ok === false) throw failure(name, JSON.stringify(value))

@@ -487,11 +487,35 @@ export async function loadLoon(options: ReadOptions = {}): Promise<{ data: LoonD
   }
 }
 
-export function delayOf(raw: any): number | undefined {
-  const v = raw?.delay ?? raw?.latency ?? raw?.ms ?? raw
-  const parsed = typeof v === "string" ? v.match(/^\s*(\d+(?:\.\d+)?)\s*(?:ms|毫秒)?\s*$/i)?.[1] : v
-  const n = num(parsed)
-  return n !== undefined && n > 0 ? Math.round(n) : undefined
+const isEmpty = (value: unknown) => value === undefined || value === null || value === ""
+
+/** The milliseconds in a reply, 0 for no response, or `undefined` when it can't be told. */
+export function delayOf(raw: unknown): number | undefined {
+  if (typeof raw === "number") return Number.isFinite(raw) ? Math.max(0, Math.round(raw)) : undefined
+  if (typeof raw === "string") {
+    const ms = raw.match(/(\d+(?:\.\d+)?)\s*(?:ms|毫秒)/i)?.[1] ?? raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*$/)?.[1]
+    if (ms !== undefined) return Math.max(0, Math.round(Number(ms)))
+    return /time\s*d?\s*-?out|超时|fail|失败|error|unreachable|不可用/i.test(raw) ? 0 : undefined
+  }
+  if (!raw || typeof raw !== "object") return undefined
+  const x = raw as Record<string, unknown>
+  for (const key of ["delay", "latency", "ms", "delayMs", "latencyMs", "value", "result", "time", "error", "status", "text"]) {
+    const found = isEmpty(x[key]) ? undefined : delayOf(x[key])
+    if (found !== undefined) return found
+  }
+  return undefined
+}
+
+/** Loon may add to the node's name in its reply. Only one node was asked for, so the first result is the one. */
+export function benchmarkOf(reply: any, name: string): number | undefined {
+  const { results } = reply ?? {}
+  if (results && typeof results === "object") {
+    const all = Array.isArray(results) ? results : Object.values(results)
+    const named = Array.isArray(results) ? results.find((item) => label(item) === name) : results[name]
+    const found = delayOf(named ?? all[0])
+    if (found !== undefined) return found
+  }
+  return delayOf(reply)
 }
 
 export async function testNode(name: string): Promise<LoonData> {
@@ -499,9 +523,9 @@ export async function testNode(name: string): Promise<LoonData> {
   const tools = await discover()
   if (!hasTool(tools, "loon_benchmark_node")) throw new Error("请在 Loon 开放节点测速权限")
   const result = await mcp("loon_benchmark_node", { node: name }, 10)
-  const raw = result.results?.[name] ?? result.result ?? result.delay ?? result.ms
-  const ms = delayOf(raw)
-  if (!ms && !/timeout|超时|failed|失败|^(-1|0)$/i.test(String(raw))) throw new Error("未返回该节点的延迟")
+  const ms = benchmarkOf(result, name)
+  // Showing what came back makes an unknown format easy to report.
+  if (ms === undefined) throw new Error(`看不懂 Loon 的测速结果：${JSON.stringify(result.results ?? result).slice(0, 80)}`)
   const cache = Object.assign(Object.create(null) as Record<string, NodeResult>, readHistory())
   const old = cache[name]
   cache[name] = { ok: Boolean(ms), t: Date.now(), ms: ms || 0, h: [...(old?.h || []), ms || -1].slice(-24) }
