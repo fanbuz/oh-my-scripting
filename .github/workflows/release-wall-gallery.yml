@@ -52,6 +52,12 @@ jobs:
               if not links or len(links) != text.count(asset) or any(link != expected for link in links):
                   raise SystemExit(f"{path}: all {asset} links must point to {tag}.")
               print(f"{path}: {len(links)} link(s) verified for {tag}")
+          # The official registry reads the first section of CHANGELOG.md. The release uses the same text.
+          sections = re.split(r"^## +", (directory / "CHANGELOG.md").read_text(), flags=re.M)[1:]
+          heading, _, notes = (sections or [""])[0].partition("\n")
+          if heading.strip() != version or not notes.strip():
+              raise SystemExit(f"CHANGELOG.md must start with a section for {version}.")
+          Path(os.environ["RUNNER_TEMP"], "notes.md").write_text(notes.strip() + f"\n\nPacked from {os.environ['GITHUB_SHA']}. | 由该提交自动打包。\n")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               print(f"version={version}", f"tag={tag}", sep="\n", file=output)
           PY
@@ -97,7 +103,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/packages"
           gh release create "$TAG" wall-gallery.scripting --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-            --title "Wall Gallery v$VERSION" --notes "Packed from $GITHUB_SHA. | 由该提交自动打包。"
+            --title "Wall Gallery v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
       - name: Verify package digest and check the Discovery window
         if: steps.gate.outputs.publish == 'true'
         env:

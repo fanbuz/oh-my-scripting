@@ -13,8 +13,8 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 | [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fprice-gap.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.2.0 | 2026&#8209;12&#8209;29 |
 | [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fday-off.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;24 |
 | [**Loon&nbsp;Panel&nbsp;Plus&nbsp;·&nbsp;Loon&nbsp;面板&nbsp;Plus**](#loon-panel-plus--loon-面板-plus) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Floon-panel-plus.scripting%22%5D) | Loon&nbsp;MCP | 1.0.4 | 2026&#8209;12&#8209;29 |
-| [**Script&nbsp;Hub&nbsp;·&nbsp;脚本集市**](#script-hub--脚本集市) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.2%2Fscript-hub.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.2 | 2026&#8209;12&#8209;30 |
-| [**Wall&nbsp;Gallery&nbsp;·&nbsp;壁纸画廊**](#wall-gallery--壁纸画廊) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.0%2Fwall-gallery.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.0 | 2026&#8209;12&#8209;29 |
+| [**Script&nbsp;Hub&nbsp;·&nbsp;脚本集市**](#script-hub--脚本集市) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.3%2Fscript-hub.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.3 | 2026&#8209;12&#8209;30 |
+| [**Wall&nbsp;Gallery&nbsp;·&nbsp;壁纸画廊**](#wall-gallery--壁纸画廊) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.1%2Fwall-gallery.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;30 |
 
 **Free** scripts work in the free version of Scripting. **PRO** scripts need Scripting PRO.<br>标为**免费**的脚本用 Scripting 免费版即可使用，标为 **PRO** 的需要 Scripting PRO。
 
@@ -32,8 +32,8 @@ To paste an address into Scripting instead, use the package itself. The Import l
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/price-gap.scripting
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/day-off.scripting
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/loon-panel-plus.scripting
-https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.2/script-hub.scripting
-https://github.com/fanbuz/oh-my-scripting/releases/download/wall-gallery-v1.0.0/wall-gallery.scripting
+https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.3/script-hub.scripting
+https://github.com/fanbuz/oh-my-scripting/releases/download/wall-gallery-v1.0.1/wall-gallery.scripting
 ```
 
 ## Price Gap | 价差
@@ -82,7 +82,7 @@ Browse official, third-party, and custom script sources. Compare local versions 
 
 [![Script Hub on iPhone | 脚本集市界面](images/script-hub/app.webp)](scripts/Script%20Hub/README.md)
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.2%2Fscript-hub.scripting%22%5D)** | [Details · 详细介绍](scripts/Script%20Hub/README.md) | [Source code · 查看源码](scripts/Script%20Hub)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.3%2Fscript-hub.scripting%22%5D)** | [Details · 详细介绍](scripts/Script%20Hub/README.md) | [Source code · 查看源码](scripts/Script%20Hub)
 
 ## Wall Gallery | 壁纸画廊
 
@@ -94,7 +94,7 @@ Browse Bing daily photography and Wallhaven wallpapers, preview them on simulate
 
 The pictures shown are generated samples, not Bing or Wallhaven images.<br>图中画面为生成的示例，并非必应或 Wallhaven 的图片。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.0%2Fwall-gallery.scripting%22%5D)** | [Details · 详细介绍](scripts/Wall%20Gallery/README.md) | [Source code · 查看源码](scripts/Wall%20Gallery)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.1%2Fwall-gallery.scripting%22%5D)** | [Details · 详细介绍](scripts/Wall%20Gallery/README.md) | [Source code · 查看源码](scripts/Wall%20Gallery)
 
 ## Development | 本地开发
 
@@ -114,6 +114,7 @@ Each script has its own directory:
 ```text
 scripts/<Script Name>/
 ├── README.md      # Introduction | 介绍
+├── CHANGELOG.md   # What's new in each version | 更新日志
 ├── script.json    # Metadata and version | 元数据与版本号
 ├── index.tsx      # Entry | 入口
 └── widget.tsx     # Optional widget | 可选的小组件
@@ -123,17 +124,17 @@ Images for the introductions go in `images/<script-name>/`, outside the script, 
 
 介绍用的图片放在 `images/<脚本名>/`，不放进脚本目录，以免随脚本下载到手机。图片只能使用示例数据。
 
-When releasing, update the version in `script.json` and the plan, version and date in the table above.
+When releasing, update the version in `script.json`, add a section for it at the top of the script's `CHANGELOG.md`, and update the plan, version and date in the table above. Packaging fails if the section is missing.
 
-发布新版本时，请同步更新 `script.json` 中的版本号，以及上方表格中的使用条件、版本和日期。
+发布新版本时，请更新 `script.json` 中的版本号，在该脚本的 `CHANGELOG.md` 顶部写上这一版的更新内容，并同步上方表格中的使用条件、版本和日期。漏写更新日志时无法打包。
 
 Changes to Price Gap, Day Off, or Loon Panel Plus publish the three packages together under `packages-<run_number>`. Their import links use GitHub’s latest release.
 
 推送 Price Gap、Day Off 或 Loon Panel Plus 的改动后，三个脚本会打包发布到 `packages-<run_number>`。对应的导入链接使用 GitHub 的 Latest 发行版。
 
-Script Hub changes use a separate `script-hub-v<version>` release. When changing its script directory, bump the version in `script.json` and update the Script Hub download links in both READMEs.
+Script Hub changes use a separate `script-hub-v<version>` release. When changing its script directory, bump the version in `script.json` and update the Script Hub download links in both READMEs. The changelog section becomes the release notes.
 
-脚本集市使用独立的 `script-hub-v<version>` 发行版。修改脚本集市目录时，请提升 `script.json` 的版本号，并更新两份 README 的脚本集市下载链接。
+脚本集市使用独立的 `script-hub-v<version>` 发行版。修改脚本集市目录时，请提升 `script.json` 的版本号，并更新两份 README 的脚本集市下载链接。发行说明会自动取自更新日志。
 
 Wall Gallery uses its own `wall-gallery-v<version>` release. Update the version and both README download links together when changing its script directory.
 

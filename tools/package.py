@@ -37,6 +37,10 @@ def pack(slug, directory, output):
         raise SystemExit(f"{directory}: the name in script.json has to match the directory")
     if not re.fullmatch(r"\d+\.\d+\.\d+", metadata["version"]):
         raise SystemExit(f"{directory}: the version has to look like 1.2.3")
+    # The script library shows the first section as what's new.
+    section = re.search(r"^## +(.+)\n+(?!#)\S", files.get("CHANGELOG.md", b"").decode(), re.M)
+    if not section or section[1].strip() != metadata["version"]:
+        raise SystemExit(f"{directory}: CHANGELOG.md has to start with a section for {metadata['version']}")
     if metadata.get("entry", "index.tsx") not in files:
         raise SystemExit(f"{directory}: the entry file is missing")
     with ZipFile(output / f"{slug}.scripting", "w") as archive:

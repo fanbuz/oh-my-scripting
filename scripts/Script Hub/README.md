@@ -8,7 +8,7 @@ Browse scripts from Scripting’s official registry and your own subscriptions. 
 
 > Images are rendered from the script's own code with sample data. Scripts, authors, and numbers are made up.<br>图片由脚本代码配合示例数据生成。其中的脚本、作者与数字均为虚构。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.2%2Fscript-hub.scripting%22%5D)** | [Download package · 下载安装包](https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.2/script-hub.scripting)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.3%2Fscript-hub.scripting%22%5D)** | [Download package · 下载安装包](https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.3/script-hub.scripting)
 
 ## Features | 功能
 
