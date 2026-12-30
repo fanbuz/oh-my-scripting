@@ -4,11 +4,13 @@ Browse scripts from Scripting’s official registry and your own subscriptions. 
 
 浏览 Scripting 官方注册表和自定义订阅源，对比已安装的版本，并在导入更新前查看来源。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.0.0%2Fscript-hub.scripting%22%5D)** | [Download package · 下载安装包](https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.0.0/script-hub.scripting)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.0%2Fscript-hub.scripting%22%5D)** | [Download package · 下载安装包](https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.0/script-hub.scripting)
 
 ## Features | 功能
 
-- Search by script name, author, or tag. Filter by source or favorites and read script READMEs in the app.<br>按脚本名、作者或标签搜索，按来源或收藏筛选，并在 App 内读取 README。
+- Discover featured scripts, recent updates, popular downloads, and widgets. Browse by category or source, or search by script name, author, and tag.<br>浏览精选脚本、最近更新、热门下载和桌面小组件。按分类或来源浏览，或按脚本名、作者和标签搜索。
+- See release history, package sizes, and permission changes in script details, alongside the README.<br>在详情页查看版本记录、安装包体积、新增权限和 README。
+- Review recent imports in Installed. Local version checks can verify the import after it finishes.<br>在「已安装」查看近期导入记录。启用版本检测后，可在导入完成后核对结果。
 - Add a public GitHub repository or an HTTPS registry link. Preview its scripts before saving the subscription.<br>添加公开 GitHub 仓库或 HTTPS 注册表链接，先预览脚本，再保存订阅。
 - Check local versions, confirm uncertain matches, and open Scripting’s import screen for updates.<br>检测本机版本，手动确认疑似匹配，并在 Scripting 的导入页面完成更新。
 

@@ -1,7 +1,7 @@
 import { Device } from "scripting"
 import type { Localized } from "./types"
 
-const isChinese = Device.systemLanguageCode === "zh"
+export const isChinese = Device.systemLanguageCode === "zh"
 export const locale = isChinese ? "zh-CN" : "en-US"
 export const localized = (value: Localized, fallback = "") => (isChinese ? value.zh ?? value.en : value.en ?? value.zh) ?? fallback
 
@@ -32,7 +32,7 @@ const en = {
   noPermissionsDeclared: "The author did not declare permissions. The script may still use sensitive capabilities.",
   installHost: "Install host", installPath: "Install path", confirmStrongUpdate: "The link is based on the local folder name and author. Verify the repository before updating.",
   confirmOverwrite: "Follow the import screen’s instructions to confirm replacement.",
-  couldNotOpen: "Couldn’t open link", copyInstead: "Copy the address to open it manually.", copyLink: "Copy Link",
+  couldNotOpen: "Couldn’t open link", copyInstead: "Copy the address to open it manually.", copyLink: "Copy Link", copiedLink: "Link copied",
   noInstallAddress: "No verified installation address is available.", readme: "README", readmeFailed: "Couldn’t load the README",
   updateAvailable: "Update available", upToDate: "Up to date", uncomparable: "Can’t compare versions",
   versionUnknown: "Version unknown", icloudNotDownloaded: "iCloud file not downloaded",
@@ -49,11 +49,24 @@ const en = {
   sourceScripts: (n: number) => `${n} scripts`, lastRefreshed: "Last refreshed", never: "Never",
   indexedSourceHint: "Pull from Repository checks the repository directly.",
   pullRepository: "Pull from Repository", viewSource: "Browse Source", dataAbout: "Data & About", clearCache: "Clear Index Cache",
-  clearCacheMessage: "Clear saved indexes and release data for all sources?",
+  clearCacheMessage: "Clear lists and release data saved on this device? Pull to refresh to download them again.",
   project: "Open Source Repository", permissionNote: "Script Hub requests File System when you enable local version checks.",
   sourceInput: "Registry URL or GitHub repository", invalidSource: "Enter an HTTPS address without credentials, or a GitHub owner/repo.",
   sourceExists: "This source is already subscribed.", preview: "Preview", saveSource: "Save Source",
   previewHint: "Preview the scripts before adding the source.", previewFailed: "Couldn’t load a preview",
+  get: "Get", open: "Open", check: "Verify", developer: "Developer", information: "Information",
+  allScripts: "All Scripts", widgets: "Widgets", desktopWidgets: "Home Screen Widgets", officialPicks: "Official Picks",
+  featured: "Featured", popular: "Popular Downloads", seeAll: "See All",
+  browseAll: (n: number) => `Browse all ${n} scripts`,
+  releaseDownloads: "Release", cumulativeDownloads: "Across Latest 20 Releases", repositoryStars: "Repository Stars",
+  downloadsLabel: "Downloads", packageSize: "Install Package", sourceSize: "Source Size", fileCount: (n: number) => `${n} ${n === 1 ? "file" : "files"}`,
+  languages: "Languages", license: "License", size: "Size",
+  whatsNew: "What’s New", versionHistory: "Version History", changelog: "Changelog",
+  changelogFailed: "Couldn’t load the full changelog", description: "Description", readReadme: "Read README",
+  showMore: "More", showLess: "Less",
+  history: "Downloads & Install History", historyEmpty: "No imports opened yet.", historyMore: "Show All",
+  clearHistory: "Clear History", clearHistoryMessage: "Clear the download and installation history on this device?",
+  historyError: "Couldn’t save install history", launched: "Import Opened", verified: "Verified", lastOperation: "Last Activity",
 }
 
 const zh: typeof en = {
@@ -83,7 +96,7 @@ const zh: typeof en = {
   noPermissionsDeclared: "作者未声明权限（不代表不使用敏感权限）。",
   installHost: "安装域名", installPath: "安装路径", confirmStrongUpdate: "本机脚本按目录名和作者匹配。更新前请核对来源仓库。",
   confirmOverwrite: "请在导入页面按提示确认覆盖更新。",
-  couldNotOpen: "无法打开链接", copyInstead: "可复制地址后手动打开。", copyLink: "复制链接",
+  couldNotOpen: "无法打开链接", copyInstead: "可复制地址后手动打开。", copyLink: "复制链接", copiedLink: "已复制链接",
   noInstallAddress: "没有可验证的安装地址。", readme: "README", readmeFailed: "无法加载 README",
   updateAvailable: "可更新", upToDate: "已是最新", uncomparable: "无法比较",
   versionUnknown: "版本未知", icloudNotDownloaded: "iCloud 文件尚未下载",
@@ -100,11 +113,24 @@ const zh: typeof en = {
   sourceScripts: (n: number) => `${n} 个脚本`, lastRefreshed: "最后刷新", never: "从未刷新",
   indexedSourceHint: "点「直接刷新仓库」可拉取仓库数据。",
   pullRepository: "直接刷新仓库", viewSource: "浏览此来源", dataAbout: "数据与关于", clearCache: "清除索引缓存",
-  clearCacheMessage: "清除所有来源保存的索引和 Release 信息？",
+  clearCacheMessage: "清除本机缓存的脚本列表和发行版信息？下拉刷新即可重新拉取。",
   project: "开源仓库", permissionNote: "脚本集市在您启用本地版本检测时请求文件权限。",
   sourceInput: "注册表地址或 GitHub 仓库", invalidSource: "请输入不含凭据的 HTTPS 地址，或 GitHub owner/repo。",
   sourceExists: "已订阅此来源。", preview: "拉取预览", saveSource: "保存订阅源",
   previewHint: "请先拉取并预览脚本，再添加订阅源。", previewFailed: "无法加载预览",
+  get: "获取", open: "打开", check: "核对", developer: "开发者", information: "信息",
+  allScripts: "全部脚本", widgets: "小组件", desktopWidgets: "桌面小组件", officialPicks: "官方精选",
+  featured: "热门推荐", popular: "热门下载", seeAll: "查看全部",
+  browseAll: (n: number) => `浏览全部 ${n} 个脚本`,
+  releaseDownloads: "发行版", cumulativeDownloads: "近 20 版合计", repositoryStars: "仓库 Star",
+  downloadsLabel: "下载次数", packageSize: "安装包", sourceSize: "源码体积", fileCount: (n: number) => `${n} 个文件`,
+  languages: "支持语言", license: "开源协议", size: "体积",
+  whatsNew: "新功能", versionHistory: "版本记录", changelog: "更新日志",
+  changelogFailed: "无法加载完整更新日志", description: "简介", readReadme: "阅读 README",
+  showMore: "展开", showLess: "收起",
+  history: "下载与安装记录", historyEmpty: "暂无导入记录。", historyMore: "展开全部",
+  clearHistory: "清空记录", clearHistoryMessage: "清空本机的下载与安装记录？",
+  historyError: "无法保存安装记录", launched: "已打开导入", verified: "已核对", lastOperation: "上次操作",
 }
 
 export const t = isChinese ? zh : en
