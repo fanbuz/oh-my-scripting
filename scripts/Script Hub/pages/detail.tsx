@@ -1,5 +1,5 @@
 import { Button, EmptyView, HStack, Image, List, Markdown, Menu, NavigationStack, Rectangle, RoundedRectangle, ScrollView, Section, Spacer, Text, useEffect, useState, VStack } from "scripting"
-import { authorName, editLocal, installUrl, openExternal, permissionsText } from "../actions"
+import { authorName, editLocal, installUrl, openExternal, permissionLabel, permissionsText } from "../actions"
 import { isChinese, locale, localized, t } from "../i18n"
 import type { Hub } from "../index"
 import { HUB_NAME } from "../installed"
@@ -53,9 +53,9 @@ export function DetailPage({ app, entry: initial, local: selected }: { app: Hub;
     entry.fileCount ? t.fileCount(entry.fileCount) : undefined,
   ].filter(Boolean).join(" · ")
   const changes = [
-    [t.permissionsRemoved, entry.permissionsRemoved],
-    [t.capabilitiesAdded, entry.capabilitiesAdded],
-    [t.capabilitiesRemoved, entry.capabilitiesRemoved],
+    [t.permissionsRemoved, entry.permissionsRemoved.map(permissionLabel)],
+    [t.capabilitiesAdded, entry.capabilitiesAdded.map((key) => isChinese ? capabilityMeta(key).zh : capabilityMeta(key).en)],
+    [t.capabilitiesRemoved, entry.capabilitiesRemoved.map((key) => isChinese ? capabilityMeta(key).zh : capabilityMeta(key).en)],
   ] as const
   const closeSheet = () => setSheet(undefined)
   const metrics = buildMetrics(entry, match, method)
@@ -133,16 +133,16 @@ export function DetailPage({ app, entry: initial, local: selected }: { app: Hub;
       {version || updated || updateSummary || hasVersions || changes.some(([, values]) => values.length) ? (
         <Section>
           <VStack alignment="leading" spacing={8} padding={{ vertical: 4 }}>
-            <HStack>
-              <Text font="title3" fontWeight="bold">{t.whatsNew}</Text>
+            <HStack spacing={12}>
+              <Text font="title3" fontWeight="bold" lineLimit={1}>{t.whatsNew}</Text>
               <Spacer />
               {hasVersions ? <Button title={t.versionHistory} buttonStyle="borderless" action={() => setSheet("versions")} /> : null}
             </HStack>
             {version || updated ? (
-              <HStack>
-                {version ? <Text font="footnote" foregroundStyle="secondaryLabel" monospacedDigit>{version}</Text> : null}
+              <HStack spacing={12}>
+                {version ? <Text font="footnote" foregroundStyle="secondaryLabel" monospacedDigit lineLimit={1}>{version}</Text> : null}
                 <Spacer />
-                {updated ? <Text font="footnote" foregroundStyle="secondaryLabel">{formatRelativeDate(updated, isChinese)}</Text> : null}
+                {updated ? <Text font="footnote" foregroundStyle="secondaryLabel" lineLimit={1} fixedSize={{ horizontal: true, vertical: false }} layoutPriority={1}>{formatRelativeDate(updated, isChinese)}</Text> : null}
               </HStack>
             ) : null}
             {updateSummary ? <ExpandableText text={updateSummary} lines={4} /> : null}
@@ -206,11 +206,12 @@ function languageNames(languages: string[]) {
 }
 
 export function PermissionsWarning({ permissions }: { permissions: string[] }) {
+  const labels = permissions.map(permissionLabel).join(isChinese ? "、" : ", ")
   return (
     <HStack alignment="top" spacing={7} padding={9} frame={{ maxWidth: "infinity", alignment: "leading" }}
       background={<RoundedRectangle cornerRadius={10} style="continuous" fill={WARNING_FILL} />} accessibilityElement="combine">
       <Image systemName="exclamationmark.triangle.fill" foregroundStyle={WARNING_INK} font="footnote" accessibilityHidden />
-      <Text font="footnote" fontWeight="semibold" foregroundStyle={WARNING_INK}>{t.permissionsAdded + " · " + permissions.join(", ")}</Text>
+      <Text font="footnote" fontWeight="semibold" foregroundStyle={WARNING_INK}>{t.permissionsAdded + " · " + labels}</Text>
     </HStack>
   )
 }
@@ -229,11 +230,19 @@ function ExpandableText({ text, lines }: { text: string; lines: number }) {
 
 function InfoRow({ label, value, url }: { label: string; value: string; url?: string }) {
   const content = (
-    <HStack alignment="top" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }} accessibilityElement="combine">
-      <Text font="subheadline" foregroundStyle="secondaryLabel">{label}</Text>
-      <Spacer />
-      <Text font="subheadline" multilineTextAlignment="trailing" foregroundStyle={url ? "accentColor" : "label"} layoutPriority={1}>{value}</Text>
-      {url ? <Image systemName="arrow.up.right" font="caption" foregroundStyle="accentColor" accessibilityHidden /> : null}
+    <HStack alignment="top" spacing={16} frame={{ maxWidth: "infinity", alignment: "leading" }} accessibilityElement="combine">
+      <Text font="subheadline" foregroundStyle="secondaryLabel" lineLimit={1}
+        fixedSize={{ horizontal: true, vertical: false }} layoutPriority={1}
+        frame={{ minWidth: 72, alignment: "leading" }}>
+        {label}
+      </Text>
+      <HStack alignment="top" spacing={4} frame={{ maxWidth: "infinity", alignment: "trailing" }}>
+        <Text font="subheadline" multilineTextAlignment="trailing" foregroundStyle={url ? "accentColor" : "label"}
+          fixedSize={{ horizontal: false, vertical: true }}>
+          {value}
+        </Text>
+        {url ? <Image systemName="arrow.up.right" font="caption" foregroundStyle="accentColor" padding={{ top: 3 }} accessibilityHidden /> : null}
+      </HStack>
     </HStack>
   )
   return url ? <RowButton onOpen={() => openExternal(url)}>{content}</RowButton> : content

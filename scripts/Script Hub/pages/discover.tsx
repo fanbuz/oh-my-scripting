@@ -6,9 +6,9 @@ import { OFFICIAL_ID, preferredEntry } from "../registry"
 import type { Entry, Filter } from "../types"
 import { CatalogPage, compareEntries, matchesSearch, useCatalogSearch } from "./catalog"
 import type { CatalogOptions } from "./catalog"
-import { ActionPill, CatalogRow, CloseButton, EmptyView, entryName, ErrorView, flushInsets, IconTile, LoadingView, matchForEntry, RowButton, ShelfRow } from "./components"
+import { ActionPill, CatalogRow, CloseButton, EmptyView, entryName, ErrorView, flushInsets, IconTile, LoadingView, matchForEntry, RowButton, ShelfRow, StatsLine } from "./components"
 import { DetailPage } from "./detail"
-import { CARD_SHADOW, easeAnimation, formatCount, formatRelativeDate, GLASS_SHADOW, glassOrMaterial, heroGradient, versionLabel } from "./theme"
+import { CARD_SHADOW, easeAnimation, formatRelativeDate, GLASS_SHADOW, glassOrMaterial, heroGradient, versionLabel } from "./theme"
 
 type Destination = { entry: Entry } | { catalog: CatalogOptions }
 type OpenEntry = (entry: Entry) => void
@@ -62,13 +62,12 @@ export function DiscoverPage({ app }: { app: Hub }) {
     {
       title: t.updated, options: { title: t.updated, initialSort: "updated" } as const,
       entries: entries.filter((entry) => entry.versionUpdatedAt && entry.changeType !== "rollback").sort((a, b) => compareEntries(a, b, "updated")).slice(0, 9),
-      caption: (entry: Entry) => [versionLabel(entry.version), formatRelativeDate(entry.versionUpdatedAt, isChinese)].filter(Boolean).join(" · "),
+      subtitle: (entry: Entry) => [formatRelativeDate(entry.versionUpdatedAt, isChinese), localized(entry.summary, authorName(entry))].filter(Boolean).join(" · "),
     },
     {
       title: t.popular, options: { title: t.popular, initialSort: "downloads" } as const,
       entries: limitByRepo(entries.filter((entry) => entry.downloadScope === "release" && entry.downloadCount > 0)
         .sort((a, b) => compareEntries(a, b, "downloads")), 3, 9),
-      caption: (entry: Entry) => "↓" + formatCount(entry.downloadCount, isChinese),
     },
     {
       title: t.desktopWidgets, options: { title: t.desktopWidgets, initialFilter: "widgets" } as const,
@@ -118,7 +117,7 @@ export function DiscoverPage({ app }: { app: Hub }) {
         </ScrollView>
       ) : null}
       {shelves.filter((shelf) => shelf.entries.length >= 3).map((shelf) =>
-        <Shelf key={shelf.title} app={app} title={shelf.title} entries={shelf.entries} width={columnWidth} caption={shelf.caption}
+        <Shelf key={shelf.title} app={app} title={shelf.title} entries={shelf.entries} width={columnWidth} subtitle={shelf.subtitle}
           open={open} seeAll={() => browse(shelf.options)} />)}
       {!term && entries.length ? (
         <VStack padding={{ horizontal: 20, top: 10, bottom: 24 }} listRowInsets={flushInsets} listRowBackground={<VStack />} listRowSeparator="hidden">
@@ -146,9 +145,6 @@ function HeroCard({ app, entry, width, onOpen }: { app: Hub; entry: Entry; width
   const badge = entry.trust === "official" ? t.officialPicks
     : entry.downloadCount >= 500 ? t.featured
       : entry.capabilities.includes("widget") ? t.desktopWidgets : t.featured
-  const count = entry.downloadCount > 0 ? "↓" + formatCount(entry.downloadCount, isChinese)
-    : entry.stars > 0 ? "★" + formatCount(entry.stars, isChinese) : ""
-  const caption = [versionLabel(entry.version), count].filter(Boolean).join(" · ")
   const { snapshots, matches } = app.data.value
   const match = matchForEntry(preferredEntry(entry, snapshots[OFFICIAL_ID]?.entries ?? []), matches)
   const artHeight = Math.round(width * 0.56)
@@ -179,13 +175,16 @@ function HeroCard({ app, entry, width, onOpen }: { app: Hub; entry: Entry; width
             <RowButton onOpen={onOpen}>
               <HStack spacing={10} accessibilityElement="combine">
                 <IconTile entry={entry} size={42} elevated />
-                <VStack alignment="leading" spacing={2}>
+                <VStack alignment="leading" spacing={3}>
                   <Text font="subheadline" fontWeight="bold" foregroundStyle="white" lineLimit={1}>{entryName(entry)}</Text>
-                  <Text font="caption" foregroundStyle="rgba(255,255,255,0.82)" lineLimit={1}>{authorName(entry)}</Text>
+                  <HStack spacing={8}>
+                    <Text font="caption" foregroundStyle="rgba(255,255,255,0.82)" lineLimit={1}>{authorName(entry)}</Text>
+                    <StatsLine entry={entry} onDark />
+                  </HStack>
                 </VStack>
               </HStack>
             </RowButton>
-            <ActionPill app={app} entry={entry} match={match} variant="hero" caption={caption} />
+            <ActionPill app={app} entry={entry} match={match} variant="hero" caption={versionLabel(entry.version) || undefined} />
           </HStack>
         </VStack>
       </ZStack>
@@ -193,8 +192,8 @@ function HeroCard({ app, entry, width, onOpen }: { app: Hub; entry: Entry; width
   )
 }
 
-function Shelf({ app, title, entries, width, caption, open, seeAll }: {
-  app: Hub; title: string; entries: Entry[]; width: number; caption?: (entry: Entry) => string; open: OpenEntry; seeAll: () => void
+function Shelf({ app, title, entries, width, subtitle, open, seeAll }: {
+  app: Hub; title: string; entries: Entry[]; width: number; subtitle?: (entry: Entry) => string; open: OpenEntry; seeAll: () => void
 }) {
   const columns = Array.from({ length: Math.ceil(entries.length / 3) }, (_, index) => entries.slice(index * 3, index * 3 + 3))
   return (
@@ -214,7 +213,7 @@ function Shelf({ app, title, entries, width, caption, open, seeAll }: {
               {column.map((entry, index) => (
                 <VStack key={entry.canonicalId} alignment="leading" spacing={6}>
                   {index > 0 ? <Rectangle fill="separator" frame={{ height: 0.5 }} padding={{ leading: 70 }} accessibilityHidden /> : null}
-                  <ShelfRow app={app} entry={entry} onOpen={() => open(entry)} caption={caption?.(entry)} />
+                  <ShelfRow app={app} entry={entry} onOpen={() => open(entry)} subtitle={subtitle?.(entry)} />
                 </VStack>
               ))}
             </VStack>

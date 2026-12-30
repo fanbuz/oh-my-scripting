@@ -13,7 +13,7 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 | [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fprice-gap.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.2.0 | 2026&#8209;12&#8209;29 |
 | [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fday-off.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;24 |
 | [**Loon&nbsp;Panel&nbsp;Plus&nbsp;·&nbsp;Loon&nbsp;面板&nbsp;Plus**](#loon-panel-plus--loon-面板-plus) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Floon-panel-plus.scripting%22%5D) | Loon&nbsp;MCP | 1.0.4 | 2026&#8209;12&#8209;29 |
-| [**Script&nbsp;Hub&nbsp;·&nbsp;脚本集市**](#script-hub--脚本集市) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.0%2Fscript-hub.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.0 | 2026&#8209;12&#8209;30 |
+| [**Script&nbsp;Hub&nbsp;·&nbsp;脚本集市**](#script-hub--脚本集市) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.1%2Fscript-hub.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.1 | 2026&#8209;12&#8209;30 |
 | [**Wall&nbsp;Gallery&nbsp;·&nbsp;壁纸画廊**](#wall-gallery--壁纸画廊) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.0%2Fwall-gallery.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.0 | 2026&#8209;12&#8209;29 |
 
 **Free** scripts work in the free version of Scripting. **PRO** scripts need Scripting PRO.<br>标为**免费**的脚本用 Scripting 免费版即可使用，标为 **PRO** 的需要 Scripting PRO。
@@ -32,7 +32,7 @@ To paste an address into Scripting instead, use the package itself. The Import l
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/price-gap.scripting
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/day-off.scripting
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/loon-panel-plus.scripting
-https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.0/script-hub.scripting
+https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.1/script-hub.scripting
 https://github.com/fanbuz/oh-my-scripting/releases/download/wall-gallery-v1.0.0/wall-gallery.scripting
 ```
 
@@ -80,7 +80,7 @@ Browse official, third-party, and custom script sources. Compare local versions 
 
 浏览官方、第三方和自定义来源，检查本机脚本版本，并通过 Scripting 导入更新。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.0%2Fscript-hub.scripting%22%5D)** | [Details · 详细介绍](scripts/Script%20Hub/README.md) | [Source code · 查看源码](scripts/Script%20Hub)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.1%2Fscript-hub.scripting%22%5D)** | [Details · 详细介绍](scripts/Script%20Hub/README.md) | [Source code · 查看源码](scripts/Script%20Hub)
 
 ## Wall Gallery | 壁纸画廊
 

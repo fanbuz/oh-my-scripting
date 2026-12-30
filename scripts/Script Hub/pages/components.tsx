@@ -132,10 +132,29 @@ export function RowButton({ onOpen, children }: { onOpen: () => void; children: 
   )
 }
 
-function pillCaption(entry: Entry) {
-  if (entry.downloadCount > 0) return "↓" + formatCount(entry.downloadCount, isChinese)
-  if (entry.stars > 0) return "★" + formatCount(entry.stars, isChinese)
-  return versionLabel(entry.version)
+export function StatsLine({ entry, onDark = false }: { entry: Entry; onDark?: boolean }) {
+  if (entry.stars <= 0 && entry.downloadCount <= 0) return null
+  const color = onDark ? "rgba(255,255,255,0.82)" : "secondaryLabel"
+  return (
+    <HStack spacing={10} accessibilityElement="combine">
+      {entry.stars > 0 ? (
+        <HStack spacing={3}>
+          <Image systemName="star.fill" font="caption2" foregroundStyle={color} accessibilityHidden />
+          <Text font="caption2" foregroundStyle={color} monospacedDigit lineLimit={1}>
+            {formatCount(entry.stars, isChinese)}
+          </Text>
+        </HStack>
+      ) : null}
+      {entry.downloadCount > 0 ? (
+        <HStack spacing={3}>
+          <Image systemName="arrow.down.circle" font="caption2" foregroundStyle={color} accessibilityHidden />
+          <Text font="caption2" foregroundStyle={color} monospacedDigit lineLimit={1}>
+            {formatCount(entry.downloadCount, isChinese)}
+          </Text>
+        </HStack>
+      ) : null}
+    </HStack>
+  )
 }
 
 export function CatalogRow({ app, entry, onOpen }: RowProps) {
@@ -164,15 +183,16 @@ export function CatalogRow({ app, entry, onOpen }: RowProps) {
           <VStack alignment="leading" spacing={3}>
             <Text font="headline" lineLimit={2}>{entryName(entry)}</Text>
             <Text font="footnote" foregroundStyle="secondaryLabel" lineLimit={1}>{subtitle}</Text>
+            <StatsLine entry={entry} />
           </VStack>
         </HStack>
       </RowButton>
-      <ActionPill app={app} entry={entry} match={match} caption={pillCaption(entry)} />
+      <ActionPill app={app} entry={entry} match={match} caption={versionLabel(entry.version) || undefined} />
     </HStack>
   )
 }
 
-export function ShelfRow({ app, entry, onOpen, subtitle, caption }: RowProps & { subtitle?: string; caption?: string }) {
+export function ShelfRow({ app, entry, onOpen, subtitle }: RowProps & { subtitle?: string }) {
   const { snapshots, matches } = app.data.value
   const match = matchForEntry(preferredEntry(entry, snapshots[OFFICIAL_ID]?.entries ?? []), matches)
   return (
@@ -181,12 +201,13 @@ export function ShelfRow({ app, entry, onOpen, subtitle, caption }: RowProps & {
         <HStack spacing={12} accessibilityElement="combine">
           <IconTile entry={entry} size={58} />
           <VStack alignment="leading" spacing={3}>
-            <Text font="headline" lineLimit={2}>{entryName(entry)}</Text>
+            <Text font="headline" lineLimit={1}>{entryName(entry)}</Text>
             <Text font="footnote" foregroundStyle="secondaryLabel" lineLimit={1}>{subtitle ?? localized(entry.summary, authorName(entry))}</Text>
+            <StatsLine entry={entry} />
           </VStack>
         </HStack>
       </RowButton>
-      <ActionPill app={app} entry={entry} match={match} caption={caption ?? pillCaption(entry)} />
+      <ActionPill app={app} entry={entry} match={match} caption={versionLabel(entry.version) || undefined} />
     </HStack>
   )
 }

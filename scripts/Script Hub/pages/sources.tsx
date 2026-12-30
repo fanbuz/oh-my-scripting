@@ -57,7 +57,11 @@ export function SourcesPage({ app }: { app: Hub }) {
       </Section>
 
       <Section header={<Text>{t.dataAbout}</Text>} footer={<Text>{t.permissionNote}</Text>}>
-        <HStack><Text>{t.version}</Text><Spacer /><Text foregroundStyle="secondaryLabel">{Script.metadata.version}</Text></HStack>
+        <HStack spacing={16}>
+          <Text lineLimit={1} fixedSize={{ horizontal: true, vertical: false }} layoutPriority={1}>{t.version}</Text>
+          <Spacer />
+          <Text foregroundStyle="secondaryLabel" monospacedDigit>{Script.metadata.version}</Text>
+        </HStack>
         <Button title={t.clearCache} role="destructive" systemImage="trash" disabled={!!refreshing.length} action={clear} />
         <Button title={t.project} systemImage="arrow.up.right.square" action={() => openExternal(PROJECT)} />
       </Section>
