@@ -1,5 +1,7 @@
 # Script Hub | 脚本集市
 
+[![Downloads · 下载次数](https://img.shields.io/github/downloads/fanbuz/oh-my-scripting/script-hub.scripting?label=downloads&color=6236FF)](https://github.com/fanbuz/oh-my-scripting/releases)
+
 Browse scripts from Scripting’s official registry and your own subscriptions. Compare them with installed versions and review the source before importing an update.
 
 浏览 Scripting 官方注册表和自定义订阅源，对比已安装的版本，并在导入更新前查看来源。
@@ -8,7 +10,7 @@ Browse scripts from Scripting’s official registry and your own subscriptions. 
 
 > Images are rendered from the script's own code with sample data. Scripts, authors, and numbers are made up.<br>图片由脚本代码配合示例数据生成。其中的脚本、作者与数字均为虚构。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.3%2Fscript-hub.scripting%22%5D)** | [Download package · 下载安装包](https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.3/script-hub.scripting)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.4%2Fscript-hub.scripting%22%5D)** | [All scripts · 全部脚本](../../README.md)
 
 ## Features | 功能
 

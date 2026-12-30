@@ -13,8 +13,8 @@ A collection of scripts and widgets for the [Scripting](https://www.scripting.fu
 | [**Price&nbsp;Gap&nbsp;·&nbsp;价差**](#price-gap--价差) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fprice-gap.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.2.0 | 2026&#8209;12&#8209;29 |
 | [**Day&nbsp;Off&nbsp;·&nbsp;上班吗**](#day-off--上班吗) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fday-off.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;24 |
 | [**Loon&nbsp;Panel&nbsp;Plus&nbsp;·&nbsp;Loon&nbsp;面板&nbsp;Plus**](#loon-panel-plus--loon-面板-plus) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Floon-panel-plus.scripting%22%5D) | Loon&nbsp;MCP | 1.0.4 | 2026&#8209;12&#8209;29 |
-| [**Script&nbsp;Hub&nbsp;·&nbsp;脚本集市**](#script-hub--脚本集市) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.3%2Fscript-hub.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.3 | 2026&#8209;12&#8209;30 |
-| [**Wall&nbsp;Gallery&nbsp;·&nbsp;壁纸画廊**](#wall-gallery--壁纸画廊) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.1%2Fwall-gallery.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.1 | 2026&#8209;12&#8209;30 |
+| [**Script&nbsp;Hub&nbsp;·&nbsp;脚本集市**](#script-hub--脚本集市) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.4%2Fscript-hub.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.1.4 | 2026&#8209;12&#8209;30 |
+| [**Wall&nbsp;Gallery&nbsp;·&nbsp;壁纸画廊**](#wall-gallery--壁纸画廊) | [Import&nbsp;·&nbsp;导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.2%2Fwall-gallery.scripting%22%5D) | Free&nbsp;·&nbsp;免费 | 1.0.2 | 2026&#8209;12&#8209;30 |
 
 **Free** scripts work in the free version of Scripting. **PRO** scripts need Scripting PRO.<br>标为**免费**的脚本用 Scripting 免费版即可使用，标为 **PRO** 的需要 Scripting PRO。
 
@@ -32,8 +32,8 @@ To paste an address into Scripting instead, use the package itself. The Import l
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/price-gap.scripting
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/day-off.scripting
 https://github.com/fanbuz/oh-my-scripting/releases/latest/download/loon-panel-plus.scripting
-https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.3/script-hub.scripting
-https://github.com/fanbuz/oh-my-scripting/releases/download/wall-gallery-v1.0.1/wall-gallery.scripting
+https://github.com/fanbuz/oh-my-scripting/releases/download/script-hub-v1.1.4/script-hub.scripting
+https://github.com/fanbuz/oh-my-scripting/releases/download/wall-gallery-v1.0.2/wall-gallery.scripting
 ```
 
 ## Price Gap | 价差
@@ -82,7 +82,9 @@ Browse official, third-party, and custom script sources. Compare local versions 
 
 [![Script Hub on iPhone | 脚本集市界面](images/script-hub/app.webp)](scripts/Script%20Hub/README.md)
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.3%2Fscript-hub.scripting%22%5D)** | [Details · 详细介绍](scripts/Script%20Hub/README.md) | [Source code · 查看源码](scripts/Script%20Hub)
+[![Downloads · 下载次数](https://img.shields.io/github/downloads/fanbuz/oh-my-scripting/script-hub.scripting?label=downloads&color=6236FF)](https://github.com/fanbuz/oh-my-scripting/releases)
+
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.4%2Fscript-hub.scripting%22%5D)** | [Details · 详细介绍](scripts/Script%20Hub/README.md) | [Source code · 查看源码](scripts/Script%20Hub)
 
 ## Wall Gallery | 壁纸画廊
 
@@ -94,7 +96,9 @@ Browse Bing daily photography and Wallhaven wallpapers, preview them on simulate
 
 The pictures shown are generated samples, not Bing or Wallhaven images.<br>图中画面为生成的示例，并非必应或 Wallhaven 的图片。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.1%2Fwall-gallery.scripting%22%5D)** | [Details · 详细介绍](scripts/Wall%20Gallery/README.md) | [Source code · 查看源码](scripts/Wall%20Gallery)
+[![Downloads · 下载次数](https://img.shields.io/github/downloads/fanbuz/oh-my-scripting/wall-gallery.scripting?label=downloads&color=6236FF)](https://github.com/fanbuz/oh-my-scripting/releases)
+
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.2%2Fwall-gallery.scripting%22%5D)** | [Details · 详细介绍](scripts/Wall%20Gallery/README.md) | [Source code · 查看源码](scripts/Wall%20Gallery)
 
 ## Development | 本地开发
 
@@ -119,6 +123,10 @@ scripts/<Script Name>/
 ├── index.tsx      # Entry | 入口
 └── widget.tsx     # Optional widget | 可选的小组件
 ```
+
+Start each script's `README.md` from [`tools/readme-template.md`](tools/readme-template.md), and give the script a table row and a section above. `python3 tools/check-readme.py` checks the title, downloads badge, introductions, image and links before each commit and again in CI.
+
+每个脚本的 `README.md` 都从 [`tools/readme-template.md`](tools/readme-template.md) 开始写，并在上方加上表格行和介绍小节。提交前和 CI 会运行 `python3 tools/check-readme.py`，检查标题、下载次数徽标、中英文简介、配图和链接。
 
 Images for the introductions go in `images/<script-name>/`, outside the script, so that they aren't downloaded to the phone. Use sample data only.
 

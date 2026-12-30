@@ -29,6 +29,7 @@ jobs:
         with:
           node-version: 22
       - run: node tools/check-secrets.mjs
+      - run: python3 tools/check-readme.py
       - name: Verify version and README links
         id: version
         run: |
@@ -47,7 +48,8 @@ jobs:
           asset = "script-hub.scripting"
           expected = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}/{asset}"
           for path in (Path("README.md"), directory / "README.md"):
-              text = unquote(path.read_text())
+              # The downloads badge names the package too, but isn't a link to it.
+              text = re.sub(r"https://img\.shields\.io/[^\s)]+", "", unquote(path.read_text()))
               links = re.findall(r'https://[^\s<>()\[\]"\x27`]+/script-hub\.scripting(?=[\s<>()\[\]"\x27`]|$)', text)
               if not links or len(links) != text.count(asset) or any(link != expected for link in links):
                   raise SystemExit(f"{path}: all {asset} links must point to {tag}.")

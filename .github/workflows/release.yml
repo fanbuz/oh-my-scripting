@@ -35,6 +35,7 @@ jobs:
         with:
           node-version: 22
       - run: node tools/check-secrets.mjs
+      - run: python3 tools/check-readme.py
       - name: Pack the scripts
         run: python3 tools/package.py "$RUNNER_TEMP/packages" --exclude script-hub,wall-gallery | tee "$RUNNER_TEMP/versions"
       - name: Publish them unless nothing changed
