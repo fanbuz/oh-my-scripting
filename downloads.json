@@ -1,0 +1,308 @@
+{
+ "days": 30,
+ "schemaVersion": 1,
+ "scripts": {
+  "blackcccat/scripting-scripts": {
+   "ai-dashboard": {
+    "peak": 1563,
+    "recent": 0
+   },
+   "audiovolume": {
+    "peak": 22,
+    "recent": 0
+   },
+   "awake": {
+    "peak": 44,
+    "recent": 0
+   },
+   "cais": {
+    "peak": 69,
+    "recent": 0
+   },
+   "calendar-pomodoro": {
+    "peak": 16,
+    "recent": 0
+   },
+   "custom-alarm": {
+    "peak": 35,
+    "recent": 0
+   },
+   "device-toolbox": {
+    "peak": 386,
+    "recent": 0
+   },
+   "filestore": {
+    "peak": 269,
+    "recent": 0
+   },
+   "fonts-installer": {
+    "peak": 1368,
+    "recent": 0
+   },
+   "gas-info": {
+    "peak": 197,
+    "recent": 0
+   },
+   "loopback": {
+    "peak": 127,
+    "recent": 0
+   },
+   "media-downloader": {
+    "peak": 176,
+    "recent": 0
+   },
+   "memory-days": {
+    "peak": 39,
+    "recent": 0
+   },
+   "package-helper": {
+    "peak": 1332,
+    "recent": 0
+   },
+   "password-generator": {
+    "peak": 38,
+    "recent": 0
+   },
+   "pdfhelper": {
+    "peak": 110,
+    "recent": 0
+   },
+   "photoslide": {
+    "peak": 72,
+    "recent": 0
+   },
+   "regex-tester": {
+    "peak": 144,
+    "recent": 0
+   },
+   "reloc-in-scripting": {
+    "peak": 26,
+    "recent": 0
+   },
+   "rime-wanxiang-updater": {
+    "peak": 89,
+    "recent": 0
+   },
+   "scripting-rime-keyboard": {
+    "peak": 21,
+    "recent": 0
+   },
+   "scriptingport": {
+    "peak": 21,
+    "recent": 0
+   },
+   "sleep-tracker": {
+    "peak": 41,
+    "recent": 0
+   },
+   "surge-module-manager": {
+    "peak": 28,
+    "recent": 0
+   },
+   "sysinfo": {
+    "peak": 164,
+    "recent": 0
+   },
+   "tg-stickers-keyboard": {
+    "peak": 111,
+    "recent": 0
+   },
+   "translator": {
+    "peak": 2,
+    "recent": 0
+   },
+   "wloc": {
+    "peak": 36,
+    "recent": 0
+   },
+   "workbuddy2api": {
+    "peak": 252,
+    "recent": 0
+   },
+   "zdict": {
+    "peak": 149,
+    "recent": 0
+   }
+  },
+  "dookcss/scripting": {
+   "cloudflare": {
+    "peak": 65,
+    "recent": 0
+   },
+   "hongguo": {
+    "peak": 46,
+    "recent": 0
+   },
+   "kuw": {
+    "peak": 31,
+    "recent": 0
+   },
+   "posthouse": {
+    "peak": 15,
+    "recent": 0
+   },
+   "qinglong": {
+    "peak": 35,
+    "recent": 0
+   },
+   "qqmusic": {
+    "peak": 22,
+    "recent": 0
+   }
+  },
+  "fanbuz/oh-my-scripting": {
+   "day-off": {
+    "peak": 5,
+    "recent": 0
+   },
+   "loon-panel-plus": {
+    "peak": 422,
+    "recent": 0
+   },
+   "price-gap": {
+    "peak": 184,
+    "recent": 0
+   },
+   "script-hub": {
+    "peak": 415,
+    "recent": 0
+   },
+   "wall-gallery": {
+    "peak": 14,
+    "recent": 0
+   }
+  },
+  "kyleniu0x00/scripting": {
+   "little-decision": {
+    "peak": 97,
+    "recent": 0
+   },
+   "little-games": {
+    "peak": 102,
+    "recent": 0
+   },
+   "moon-bay-gold-game": {
+    "peak": 98,
+    "recent": 0
+   },
+   "shift-calendar": {
+    "peak": 11,
+    "recent": 0
+   },
+   "weather-calendar-data": {
+    "peak": 151,
+    "recent": 0
+   }
+  },
+  "maqiaogongmin/scripting": {
+   "clear-sudoku-9": {
+    "peak": 2,
+    "recent": 0
+   },
+   "delta-gba": {
+    "peak": 15,
+    "recent": 0
+   },
+   "douban-media": {
+    "peak": 2295,
+    "recent": 0
+   },
+   "nba-glass": {
+    "peak": 1262,
+    "recent": 0
+   },
+   "qingdeng-kaotu": {
+    "peak": 15,
+    "recent": 0
+   },
+   "tank-defense-hd": {
+    "peak": 2,
+    "recent": 0
+   }
+  },
+  "mayntya/asmr-one-scripting": {
+   "asmr-one": {
+    "peak": 9343,
+    "recent": 0
+   }
+  },
+  "sngxpro3/muse-panel-share": {
+   "musepanelshare": {
+    "peak": 12,
+    "recent": 0
+   }
+  },
+  "sngxpro3/sngxgba": {
+   "sngxgba": {
+    "peak": 20,
+    "recent": 0
+   }
+  },
+  "sngxpro3/sngxnes": {
+   "sngxnes": {
+    "peak": 356,
+    "recent": 0
+   }
+  },
+  "staryunlee/scripting": {
+   "ai-usage": {
+    "peak": 11,
+    "recent": 0
+   },
+   "github-stars": {
+    "peak": 8,
+    "recent": 0
+   },
+   "icon-library": {
+    "peak": 6,
+    "recent": 0
+   },
+   "itemory": {
+    "peak": 8,
+    "recent": 0
+   }
+  },
+  "tempoit/testflight-magic": {
+   "testflight-remoteloopback": {
+    "peak": 21,
+    "recent": 0
+   }
+  },
+  "unmime/scripting-ip-status": {
+   "ip-status": {
+    "peak": 50,
+    "recent": 0
+   }
+  },
+  "worldhellotravel1999-hue/scripting": {
+   "overall": {
+    "peak": 1,
+    "recent": 0
+   },
+   "report-ip": {
+    "peak": 14,
+    "recent": 0
+   },
+   "tg-client": {
+    "peak": 4,
+    "recent": 0
+   },
+   "translate": {
+    "peak": 3,
+    "recent": 0
+   },
+   "workfree": {
+    "peak": 12,
+    "recent": 0
+   }
+  },
+  "zpiz/scripting": {
+   "family-device-dashboard": {
+    "peak": 26,
+    "recent": 0
+   }
+  }
+ },
+ "since": "2026-12-30",
+ "updatedAt": "2026-12-30T12:19:11Z"
+}
