@@ -122,9 +122,9 @@ export function DiscoverPage({ app, home }: { app: Hub; home?: HomeNavigation })
       onSubmit={onSubmit} refreshable={app.refreshAll}
       toolbar={home ? { topBarTrailing: [
         <Button key="installed" title={t.installed}
-          systemImage={counts ? "arrow.triangle.2.circlepath.circle.fill" : "arrow.triangle.2.circlepath.circle"}
+          systemImage={counts ? "tray.2.fill" : "tray.2"}
           accessibilityLabel={counts ? `${t.installed} · ${counts}` : t.installed} action={openInstalled} />,
-        <Button key="sources" title={t.sources} systemImage="tray.2" action={() => push({ page: "sources" })} />,
+        <Button key="settings" title={t.settings} systemImage="gearshape" action={() => push({ page: "sources" })} />,
       ] } : app.close ? { cancellationAction: <CloseButton action={app.close} /> } : undefined}
       navigationDestination={{
         isPresented: presented, onChanged: setPresented,

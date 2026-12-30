@@ -29,7 +29,7 @@ export function SourcesPage({ app }: { app: Hub }) {
 
   return (
     <List listStyle="insetGroup" listSectionSpacing="compact"
-      navigationTitle={t.sources}
+      navigationTitle={t.settings}
       navigationBarTitleDisplayMode={app.close ? "automatic" : "inline"}
       toolbar={app.close ? { cancellationAction: <CloseButton action={app.close} /> } : undefined}
       navigationDestination={{

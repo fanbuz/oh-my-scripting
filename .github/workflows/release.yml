@@ -39,7 +39,7 @@ jobs:
       - run: node tools/check-secrets.mjs
       - run: python3 tools/check-readme.py
       - name: Pack the scripts
-        run: python3 tools/package.py "$RUNNER_TEMP/packages" | tee "$RUNNER_TEMP/versions"
+        run: python3 tools/package.py "$RUNNER_TEMP/packages"
       - name: Publish them unless nothing changed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,7 +56,7 @@ jobs:
             previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
             (cd "$GITHUB_WORKSPACE" && python3 tools/release-notes.py "$previous") > ../notes.md
             printf '\nPacked from %s. | 由该提交自动打包。\n' "$GITHUB_SHA" >> ../notes.md
-            title="$(date -u +%Y-%m-%d) · $(paste -sd, ../versions | sed 's/,/, /g')"
+            title="$(cd "$GITHUB_WORKSPACE" && python3 tools/release-notes.py "$previous" --title)"
             gh release create "$TAG" ./*.scripting --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
               --title "$title" --notes-file ../notes.md
             # Compare checksums instead of downloading, which would add to the download counts.

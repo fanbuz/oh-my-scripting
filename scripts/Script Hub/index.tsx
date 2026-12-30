@@ -40,8 +40,8 @@ function App() {
   return (
     <TabView selection={tab}>
       {tabPage(t.discover, "storefront", DISCOVER, <NavigationStack><DiscoverPage app={app} /></NavigationStack>)}
-      {tabPage(t.installed, "arrow.triangle.2.circlepath", INSTALLED, <NavigationStack><InstalledPage app={app} /></NavigationStack>)}
-      {tabPage(t.sources, "tray.2", SOURCES, <NavigationStack><SourcesPage app={app} /></NavigationStack>)}
+      {tabPage(t.installed, "tray.2", INSTALLED, <NavigationStack><InstalledPage app={app} /></NavigationStack>)}
+      {tabPage(t.settings, "gearshape", SOURCES, <NavigationStack><SourcesPage app={app} /></NavigationStack>)}
     </TabView>
   )
 }

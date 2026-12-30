@@ -6,7 +6,7 @@ export const locale = isChinese ? "zh-CN" : "en-US"
 export const localized = (value: Localized, fallback = "") => (isChinese ? value.zh ?? value.en : value.en ?? value.zh) ?? fallback
 
 const en = {
-  title: "Script Hub", discover: "Discover", installed: "Installed", sources: "Sources", close: "Close",
+  title: "Script Hub", discover: "Discover", installed: "Installed", settings: "Settings", close: "Close",
   ok: "OK", cancel: "Cancel", continue: "Continue", refresh: "Refresh", refreshing: "Refreshing…", retry: "Retry",
   search: "Search scripts, authors, or tags", filters: "Filter", sort: "Sort", tags: "Tags", allTags: "All tags",
   all: "All", official: "Official", thirdParty: "Third-party", community: "Community", unverified: "Unverified",
@@ -75,7 +75,7 @@ const en = {
 }
 
 const zh: typeof en = {
-  title: "脚本集市", discover: "发现", installed: "已安装", sources: "来源", close: "关闭",
+  title: "脚本集市", discover: "发现", installed: "已安装", settings: "设置", close: "关闭",
   ok: "好", cancel: "取消", continue: "继续", refresh: "刷新", refreshing: "正在刷新…", retry: "重试",
   search: "搜索脚本、作者或标签", filters: "筛选", sort: "排序", tags: "标签", allTags: "全部标签",
   all: "全部", official: "官方", thirdParty: "第三方", community: "社区", unverified: "未验证",

@@ -20,7 +20,7 @@ Browse scripts from Scripting’s official registry and your own subscriptions. 
 - Review recent imports in Installed. Local version checks can verify the import after it finishes.<br>在「已安装」查看近期导入记录。启用版本检测后，可在导入完成后核对结果。
 - Add a public GitHub repository or an HTTPS registry link. Preview its scripts before saving the subscription.<br>添加公开 GitHub 仓库或 HTTPS 注册表链接，先预览脚本，再保存订阅。
 - Check local versions, confirm uncertain matches, and open Scripting’s import screen for updates.<br>检测本机版本，手动确认疑似匹配，并在 Scripting 的导入页面完成更新。
-- Pin Script Hub as Scripting’s Home tab (requires Scripting PRO and version 3.2.1+): enable **Show Home Tab** in Scripting Settings and pick Script Hub. Discover stays at the root with quick toolbar access to Installed and Sources. Everything else works in the free version.<br>支持固定为 Scripting 首页标签页（需 Scripting PRO，版本 3.2.1+）：在 Scripting 设置中开启「显示 Home 标签页」并选择脚本集市，首页常驻发现页，右上角直达「已安装」和「来源」。其他功能用免费版即可。
+- Pin Script Hub as Scripting’s Home tab (requires Scripting PRO and version 3.2.1+): enable **Show Home Tab** in Scripting Settings and pick Script Hub. Discover stays at the root with quick toolbar access to Installed and Settings. Everything else works in the free version.<br>支持固定为 Scripting 首页标签页（需 Scripting PRO，版本 3.2.1+）：在 Scripting 设置中开启「显示 Home 标签页」并选择脚本集市，首页常驻发现页，右上角直达「已安装」和「设置」。其他功能用免费版即可。
 
 ## Local version checks | 本地版本检测
 

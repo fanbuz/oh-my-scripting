@@ -24,7 +24,7 @@ export function HomeHub() {
   const reselect = useRef<(() => void) | undefined>(undefined)
   const lifecycle = useRef({
     mounted: false, selected: true, active: true,
-    lastScan: -Infinity, lastAttempt: 0, resumeId: 0, importId: 0,
+    lastScan: -Infinity, lastAttempt: 0, lastTotals: -Infinity, resumeId: 0, importId: 0,
     resumeTimer: undefined as ReturnType<typeof setTimeout> | undefined,
     checkTimes: [] as number[], timers: [] as ReturnType<typeof setTimeout>[],
   }).current
@@ -93,6 +93,9 @@ export function HomeHub() {
         lifecycle.lastAttempt = Date.now()
         saveRefreshAttempt(lifecycle.lastAttempt)
       }
+    } else if (now - (recentTimestamp(lifecycle.lastTotals, now) ?? -Infinity) >= RETRY_COOLDOWN) {
+      lifecycle.lastTotals = now
+      await app.refreshTotals()
     }
   }
 

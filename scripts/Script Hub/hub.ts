@@ -32,6 +32,7 @@ export type Hub = {
   syncFromStorage: () => { officialRefreshedAt?: number } | undefined
   refresh: (id: string, force?: boolean) => Promise<void>
   refreshAll: (options?: TaskOptions) => Promise<void>
+  refreshTotals: () => Promise<void>
   scan: () => Promise<void>
   enable: () => Promise<void>
   preview: (source: Source) => Promise<Snapshot>
@@ -206,6 +207,12 @@ export function useHub({ close, onImportStarted }: HubOptions = {}): Hub {
     } catch {
       // Keep the registry’s own counts.
     }
+  }
+
+  // Adds totals to an index that is recent enough not to be fetched again.
+  async function refreshTotals() {
+    const official = data.value.snapshots[OFFICIAL_ID]
+    if (official) await addDownloadTotals(official, lastIndexClear.current)
   }
 
   function refresh(id: string, force = false): Promise<void> {
@@ -546,7 +553,7 @@ export function useHub({ close, onImportStarted }: HubOptions = {}): Hub {
   }
 
   return {
-    data, close, syncFromStorage, refresh, refreshAll, scan, enable,
+    data, close, syncFromStorage, refresh, refreshAll, refreshTotals, scan, enable,
     preview: (source) => loadSource(source, data.value.snapshots[OFFICIAL_ID]?.entries ?? []),
     addSource(source, snapshot) {
       let added = false
