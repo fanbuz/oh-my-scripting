@@ -32,8 +32,8 @@
     "recent": 0
    },
    "filestore": {
-    "peak": 269,
-    "recent": 0
+    "peak": 270,
+    "recent": 1
    },
    "fonts-installer": {
     "peak": 1368,
@@ -304,5 +304,5 @@
   }
  },
  "since": "2026-12-30",
- "updatedAt": "2026-12-30T12:19:11Z"
+ "updatedAt": "2026-12-30T12:19:43Z"
 }
