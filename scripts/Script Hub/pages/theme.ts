@@ -1,3 +1,4 @@
+import { Device } from "scripting"
 import { sanitizeDisplayText, stripMarkdown } from "../safe"
 import type { systemColorNames } from "../safe"
 import type { Entry } from "../types"
@@ -81,7 +82,7 @@ type RuntimeAnimation = {
 }
 
 export function supportsGlass(): boolean {
-  return typeof (globalThis as unknown as RuntimeGlass).UIGlass?.regular === "function"
+  return parseInt(Device.systemVersion, 10) >= 26 && typeof (globalThis as unknown as RuntimeGlass).UIGlass?.regular === "function"
 }
 
 export function glassOrMaterial(shape: GlassShape): Record<string, unknown> {

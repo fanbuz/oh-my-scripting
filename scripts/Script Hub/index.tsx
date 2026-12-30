@@ -1,4 +1,4 @@
-import { Navigation, NavigationStack, Script, Tab, TabView, useEffect, useObservable, useRef } from "scripting"
+import { Device, Label, Navigation, NavigationStack, Script, Tab, TabView, useEffect, useObservable, useRef, VStack } from "scripting"
 import type { Observable } from "scripting"
 import { importEntry } from "./actions"
 import { t } from "./i18n"
@@ -79,9 +79,21 @@ function alert(message: string) {
   void Dialog.alert({ message, buttonLabel: t.ok })
 }
 
+const DISCOVER = 0
+const INSTALLED = 1
+const SOURCES = 2
+const hasTabs = parseInt(Device.systemVersion, 10) >= 18
+
+// iOS 17 shows a blank page for Tab, so the page carries its own label there.
+function tabPage(title: string, systemImage: string, value: number, content: JSX.Element) {
+  return hasTabs
+    ? <Tab title={title} systemImage={systemImage} value={value}>{content}</Tab>
+    : <VStack tag={value} tabItem={<Label title={title} systemImage={systemImage} />} frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>{content}</VStack>
+}
+
 function App() {
   const dismiss = Navigation.useDismiss()
-  const tab = useObservable("discover")
+  const tab = useObservable<number>(DISCOVER)
   const data = useObservable(initialData)
   const refreshes = useRef(new Map<string, Promise<void>>())
   const batchRefresh = useRef<Promise<void> | undefined>(undefined)
@@ -389,22 +401,16 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const check = (value: string) => { if (value === "installed") void verify() }
+    const check = (value: number) => { if (value === INSTALLED) void verify() }
     tab.subscribe(check)
     return () => tab.unsubscribe(check)
   }, [])
 
   return (
     <TabView selection={tab}>
-      <Tab title={t.discover} systemImage="storefront" value="discover">
-        <NavigationStack><DiscoverPage app={app} /></NavigationStack>
-      </Tab>
-      <Tab title={t.installed} systemImage="arrow.triangle.2.circlepath" value="installed">
-        <NavigationStack><InstalledPage app={app} /></NavigationStack>
-      </Tab>
-      <Tab title={t.sources} systemImage="tray.2" value="sources">
-        <NavigationStack><SourcesPage app={app} /></NavigationStack>
-      </Tab>
+      {tabPage(t.discover, "storefront", DISCOVER, <NavigationStack><DiscoverPage app={app} /></NavigationStack>)}
+      {tabPage(t.installed, "arrow.triangle.2.circlepath", INSTALLED, <NavigationStack><InstalledPage app={app} /></NavigationStack>)}
+      {tabPage(t.sources, "tray.2", SOURCES, <NavigationStack><SourcesPage app={app} /></NavigationStack>)}
     </TabView>
   )
 }
