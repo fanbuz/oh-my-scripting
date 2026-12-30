@@ -1,7 +1,88 @@
 {
  "2026-12-30": {
   "blackcccat/scripting-scripts": {
-   "filestore": 1
+   "ai-dashboard": 68,
+   "audiovolume": 1,
+   "awake": 8,
+   "cais": 17,
+   "calendar-pomodoro": 4,
+   "custom-alarm": 12,
+   "device-toolbox": 27,
+   "filestore": 7,
+   "fonts-installer": 6,
+   "gas-info": 11,
+   "loopback": 22,
+   "media-downloader": 4,
+   "memory-days": 10,
+   "package-helper": 12,
+   "password-generator": 4,
+   "pdfhelper": 1,
+   "photoslide": 1,
+   "regex-tester": 2,
+   "reloc-in-scripting": 1,
+   "rime-wanxiang-updater": 1,
+   "scripting-rime-keyboard": 6,
+   "sleep-tracker": 3,
+   "surge-module-manager": 16,
+   "sysinfo": 5,
+   "tg-stickers-keyboard": 11,
+   "translator": 21,
+   "wloc": 26,
+   "workbuddy2api": 11,
+   "zdict": 7
+  },
+  "dookcss/scripting": {
+   "cloudflare": 14,
+   "hongguo": 16,
+   "kuw": 2,
+   "qinglong": 3,
+   "qqmusic": 1
+  },
+  "fanbuz/oh-my-scripting": {
+   "day-off": 10,
+   "loon-panel-plus": 92,
+   "price-gap": 56,
+   "script-hub": 361,
+   "wall-gallery": 20
+  },
+  "kyleniu0x00/scripting": {
+   "little-decision": 13,
+   "little-games": 20,
+   "moon-bay-gold-game": 12,
+   "shift-calendar": 4,
+   "weather-calendar-data": 46
+  },
+  "maqiaogongmin/scripting": {
+   "douban-media": 13,
+   "nba-glass": 4,
+   "qingdeng-kaotu": 1
+  },
+  "mayntya/asmr-one-scripting": {
+   "asmr-one": 110
+  },
+  "sngxpro3/sngxgba": {
+   "sngxgba": 2
+  },
+  "sngxpro3/sngxnes": {
+   "sngxnes": 20
+  },
+  "staryunlee/scripting": {
+   "ai-usage": 4,
+   "icon-library": 2,
+   "itemory": 2
+  },
+  "tempoit/testflight-magic": {
+   "testflight-remoteloopback": 1
+  },
+  "unmime/scripting-ip-status": {
+   "ip-status": 16
+  },
+  "worldhellotravel1999-hue/scripting": {
+   "overall": 1,
+   "report-ip": 11,
+   "tg-client": 1,
+   "translate": 6,
+   "workfree": 10
   }
  }
 }

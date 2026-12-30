@@ -4,194 +4,200 @@
  "scripts": {
   "blackcccat/scripting-scripts": {
    "ai-dashboard": {
-    "peak": 1563,
-    "recent": 0
+    "peak": 1631,
+    "recent": 68
    },
    "audiovolume": {
-    "peak": 22,
-    "recent": 0
-   },
-   "awake": {
-    "peak": 44,
-    "recent": 0
-   },
-   "cais": {
-    "peak": 69,
-    "recent": 0
-   },
-   "calendar-pomodoro": {
-    "peak": 16,
-    "recent": 0
-   },
-   "custom-alarm": {
-    "peak": 35,
-    "recent": 0
-   },
-   "device-toolbox": {
-    "peak": 386,
-    "recent": 0
-   },
-   "filestore": {
-    "peak": 270,
+    "peak": 23,
     "recent": 1
    },
+   "awake": {
+    "peak": 52,
+    "recent": 8
+   },
+   "cais": {
+    "peak": 86,
+    "recent": 17
+   },
+   "calendar-pomodoro": {
+    "peak": 20,
+    "recent": 4
+   },
+   "custom-alarm": {
+    "peak": 47,
+    "recent": 12
+   },
+   "device-toolbox": {
+    "peak": 413,
+    "recent": 27
+   },
+   "filestore": {
+    "peak": 276,
+    "recent": 7
+   },
    "fonts-installer": {
-    "peak": 1368,
-    "recent": 0
+    "peak": 1374,
+    "recent": 6
    },
    "gas-info": {
-    "peak": 197,
-    "recent": 0
+    "peak": 208,
+    "recent": 11
    },
    "loopback": {
-    "peak": 127,
-    "recent": 0
+    "peak": 149,
+    "recent": 22
    },
    "media-downloader": {
-    "peak": 176,
-    "recent": 0
+    "peak": 180,
+    "recent": 4
    },
    "memory-days": {
-    "peak": 39,
-    "recent": 0
+    "peak": 49,
+    "recent": 10
    },
    "package-helper": {
-    "peak": 1332,
-    "recent": 0
+    "peak": 1344,
+    "recent": 12
    },
    "password-generator": {
-    "peak": 38,
-    "recent": 0
+    "peak": 42,
+    "recent": 4
    },
    "pdfhelper": {
-    "peak": 110,
-    "recent": 0
+    "peak": 111,
+    "recent": 1
    },
    "photoslide": {
-    "peak": 72,
-    "recent": 0
+    "peak": 73,
+    "recent": 1
    },
    "regex-tester": {
-    "peak": 144,
-    "recent": 0
+    "peak": 146,
+    "recent": 2
    },
    "reloc-in-scripting": {
-    "peak": 26,
-    "recent": 0
+    "peak": 27,
+    "recent": 1
    },
    "rime-wanxiang-updater": {
-    "peak": 89,
-    "recent": 0
+    "peak": 90,
+    "recent": 1
    },
    "scripting-rime-keyboard": {
-    "peak": 21,
-    "recent": 0
+    "peak": 27,
+    "recent": 6
    },
    "scriptingport": {
     "peak": 21,
     "recent": 0
    },
    "sleep-tracker": {
-    "peak": 41,
-    "recent": 0
+    "peak": 44,
+    "recent": 3
    },
    "surge-module-manager": {
-    "peak": 28,
-    "recent": 0
+    "peak": 44,
+    "recent": 16
    },
    "sysinfo": {
-    "peak": 164,
-    "recent": 0
+    "peak": 169,
+    "recent": 5
    },
    "tg-stickers-keyboard": {
-    "peak": 111,
-    "recent": 0
+    "peak": 122,
+    "recent": 11
    },
    "translator": {
-    "peak": 2,
-    "recent": 0
+    "peak": 23,
+    "recent": 21
    },
    "wloc": {
-    "peak": 36,
-    "recent": 0
+    "peak": 62,
+    "recent": 26
    },
    "workbuddy2api": {
-    "peak": 252,
-    "recent": 0
+    "peak": 263,
+    "recent": 11
    },
    "zdict": {
-    "peak": 149,
+    "peak": 156,
+    "recent": 7
+   }
+  },
+  "bluenight91/scripting-scripts": {
+   "surge.panel": {
+    "peak": 1,
     "recent": 0
    }
   },
   "dookcss/scripting": {
    "cloudflare": {
-    "peak": 65,
-    "recent": 0
+    "peak": 79,
+    "recent": 14
    },
    "hongguo": {
-    "peak": 46,
-    "recent": 0
+    "peak": 62,
+    "recent": 16
    },
    "kuw": {
-    "peak": 31,
-    "recent": 0
+    "peak": 33,
+    "recent": 2
    },
    "posthouse": {
     "peak": 15,
     "recent": 0
    },
    "qinglong": {
-    "peak": 35,
-    "recent": 0
+    "peak": 38,
+    "recent": 3
    },
    "qqmusic": {
-    "peak": 22,
-    "recent": 0
+    "peak": 23,
+    "recent": 1
    }
   },
   "fanbuz/oh-my-scripting": {
    "day-off": {
-    "peak": 5,
-    "recent": 0
+    "peak": 11,
+    "recent": 10
    },
    "loon-panel-plus": {
-    "peak": 422,
-    "recent": 0
+    "peak": 426,
+    "recent": 92
    },
    "price-gap": {
-    "peak": 184,
-    "recent": 0
+    "peak": 185,
+    "recent": 56
    },
    "script-hub": {
-    "peak": 415,
-    "recent": 0
+    "peak": 651,
+    "recent": 361
    },
    "wall-gallery": {
-    "peak": 14,
-    "recent": 0
+    "peak": 20,
+    "recent": 20
    }
   },
   "kyleniu0x00/scripting": {
    "little-decision": {
-    "peak": 97,
-    "recent": 0
+    "peak": 106,
+    "recent": 13
    },
    "little-games": {
-    "peak": 102,
-    "recent": 0
+    "peak": 111,
+    "recent": 20
    },
    "moon-bay-gold-game": {
-    "peak": 98,
-    "recent": 0
+    "peak": 107,
+    "recent": 12
    },
    "shift-calendar": {
-    "peak": 11,
-    "recent": 0
+    "peak": 15,
+    "recent": 4
    },
    "weather-calendar-data": {
-    "peak": 151,
-    "recent": 0
+    "peak": 197,
+    "recent": 46
    }
   },
   "maqiaogongmin/scripting": {
@@ -204,16 +210,16 @@
     "recent": 0
    },
    "douban-media": {
-    "peak": 2295,
-    "recent": 0
+    "peak": 2302,
+    "recent": 13
    },
    "nba-glass": {
-    "peak": 1262,
-    "recent": 0
+    "peak": 1266,
+    "recent": 4
    },
    "qingdeng-kaotu": {
-    "peak": 15,
-    "recent": 0
+    "peak": 16,
+    "recent": 1
    },
    "tank-defense-hd": {
     "peak": 2,
@@ -223,7 +229,7 @@
   "mayntya/asmr-one-scripting": {
    "asmr-one": {
     "peak": 9343,
-    "recent": 0
+    "recent": 110
    }
   },
   "sngxpro3/muse-panel-share": {
@@ -234,66 +240,66 @@
   },
   "sngxpro3/sngxgba": {
    "sngxgba": {
-    "peak": 20,
-    "recent": 0
+    "peak": 22,
+    "recent": 2
    }
   },
   "sngxpro3/sngxnes": {
    "sngxnes": {
-    "peak": 356,
-    "recent": 0
+    "peak": 376,
+    "recent": 20
    }
   },
   "staryunlee/scripting": {
    "ai-usage": {
-    "peak": 11,
-    "recent": 0
+    "peak": 15,
+    "recent": 4
    },
    "github-stars": {
     "peak": 8,
     "recent": 0
    },
    "icon-library": {
-    "peak": 6,
-    "recent": 0
+    "peak": 8,
+    "recent": 2
    },
    "itemory": {
     "peak": 8,
-    "recent": 0
+    "recent": 2
    }
   },
   "tempoit/testflight-magic": {
    "testflight-remoteloopback": {
     "peak": 21,
-    "recent": 0
+    "recent": 1
    }
   },
   "unmime/scripting-ip-status": {
    "ip-status": {
-    "peak": 50,
-    "recent": 0
+    "peak": 66,
+    "recent": 16
    }
   },
   "worldhellotravel1999-hue/scripting": {
    "overall": {
-    "peak": 1,
-    "recent": 0
+    "peak": 2,
+    "recent": 1
    },
    "report-ip": {
-    "peak": 14,
-    "recent": 0
+    "peak": 25,
+    "recent": 11
    },
    "tg-client": {
-    "peak": 4,
-    "recent": 0
+    "peak": 5,
+    "recent": 1
    },
    "translate": {
-    "peak": 3,
-    "recent": 0
+    "peak": 9,
+    "recent": 6
    },
    "workfree": {
-    "peak": 12,
-    "recent": 0
+    "peak": 22,
+    "recent": 10
    }
   },
   "zpiz/scripting": {
@@ -304,5 +310,5 @@
   }
  },
  "since": "2026-12-30",
- "updatedAt": "2026-12-30T12:19:43Z"
+ "updatedAt": "2026-12-30T19:26:18Z"
 }
