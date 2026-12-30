@@ -1,0 +1,43 @@
+name: Record downloads
+
+# Keeps its data on the stats branch, away from main, where changes to scripts publish a release.
+on:
+  schedule:
+    - cron: "23 19 * * *" # 03:23 in Beijing
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-stats
+  cancel-in-progress: false
+
+jobs:
+  record:
+    if: github.repository == 'fanbuz/oh-my-scripting' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record and save
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          data="$RUNNER_TEMP/stats"
+          # Only start a new branch when there is none, so a failed download can't wipe the history.
+          if [[ -n "$(git ls-remote --heads origin stats)" ]]; then
+            git fetch --depth 1 origin stats
+            git worktree add -B stats "$data" FETCH_HEAD
+          else
+            git worktree add --detach "$data"
+            git -C "$data" checkout --orphan stats
+            git -C "$data" rm -rfq .
+          fi
+          python3 tools/download-stats.py "$data"
+          cd "$data"
+          git add state.json daily.json downloads.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Record downloads"
+          git push origin stats

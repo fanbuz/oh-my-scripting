@@ -144,6 +144,10 @@ GitHub counts package downloads. The scripts themselves report nothing. To build
 
 由 GitHub 统计安装包下载次数，脚本本身不上报任何数据。本地可运行 `python3 tools/package.py <输出目录>` 试打包，加上 `--only <slug>` 可只打包一个脚本。
 
+A daily job, [`download-stats.yml`](.github/workflows/download-stats.yml), records the public download counts of the scripts in the official index on the `stats` branch, so that recent popularity can be worked out. It reads totals from GitHub only and downloads no packages.
+
+每日任务 [`download-stats.yml`](.github/workflows/download-stats.yml) 会记录官方索引中各脚本的公开下载次数，存放在 `stats` 分支，用于统计近期热度。它只读取 GitHub 上的累计次数，不会下载安装包。
+
 ## Sensitive data rules | 脱敏规则
 
 This repository is public. Every script must follow these rules:
