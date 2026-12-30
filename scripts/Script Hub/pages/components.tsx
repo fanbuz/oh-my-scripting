@@ -1,4 +1,4 @@
-import { Button, Capsule, ContentUnavailableView, Group, HStack, Image, ProgressView, Rectangle, RoundedRectangle, ScrollView, Text, VStack, ZStack } from "scripting"
+import { Button, Capsule, ContentUnavailableView, Group, HStack, Image, ProgressView, Rectangle, RoundedRectangle, ScrollView, Text, useRef, useState, VStack, ZStack } from "scripting"
 import { authorName, installUrl, runLocal } from "../actions"
 import { isChinese, localized, t } from "../i18n"
 import type { Hub } from "../hub"
@@ -13,6 +13,22 @@ export const flushInsets = { top: 0, bottom: 0, leading: 0, trailing: 0 }
 
 export const entryName = (entry: Pick<Entry, "name" | "localizedNames">) => localized(entry.localizedNames, entry.name)
 export const localName = (local: LocalScript) => localized(local.localizedNames, local.displayName ?? local.name)
+
+// A delayed pop must only dismiss the page that initiated it, even when reopening the same script.
+export function useDestination<T>() {
+  const serial = useRef(0)
+  const [page, setPage] = useState<{ id: number; target: T }>()
+  function push(target: T) {
+    setPage({ id: ++serial.current, target })
+  }
+  function dismiss() {
+    if (page) setPage((current) => current?.id === page.id ? undefined : current)
+  }
+  function onChanged(visible: boolean) {
+    if (!visible) dismiss()
+  }
+  return { page, push, dismiss, onChanged }
+}
 
 export function WarningRow({ text }: { text: string }) {
   return (
