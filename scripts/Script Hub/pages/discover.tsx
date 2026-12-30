@@ -72,7 +72,7 @@ function discoverSections(entries: Entry[], now: number) {
 
 export function DiscoverPage({ app, home }: { app: Hub; home?: HomeNavigation }) {
   const { term, searchable, onSubmit, clearSearch } = useCatalogSearch()
-  const { page, push, dismiss, onChanged } = useDestination<Destination>()
+  const { page, presented, push, dismiss, onChanged } = useDestination<Destination>()
   const scrollToTop = useRef<(() => void) | undefined>(undefined)
   const { entries, refreshing, errors, matches, settings, needsReload } = app.data.value
   const error = errors[OFFICIAL_ID]
@@ -100,12 +100,12 @@ export function DiscoverPage({ app, home }: { app: Hub; home?: HomeNavigation })
   useEffect(() => {
     if (!homeReselect) return
     homeReselect.current = () => {
-      if (page) dismiss()
+      if (presented) dismiss()
       else if (term || searchable.value) clearSearch()
       else scrollToTop.current?.()
     }
     return () => { homeReselect.current = undefined }
-  }, [homeReselect, page, term, searchable.value])
+  }, [homeReselect, presented, term, searchable.value])
   const columnWidth = Math.min(Math.max(276, Device.screen.width - 50), 348)
   const day = new Date().toDateString()
   const { featured, shelves } = useMemo(() => discoverSections(entries, Date.now()), [entries, day])
@@ -128,9 +128,8 @@ export function DiscoverPage({ app, home }: { app: Hub; home?: HomeNavigation })
           accessibilityLabel={counts ? `${t.installed} · ${counts}` : t.installed} action={openInstalled} />,
         <Button key="settings" title={t.settings} systemImage="gearshape" action={() => push({ page: "sources" })} />,
       ] } : app.close ? { cancellationAction: <CloseButton action={app.close} /> } : undefined}
-      onAppear={dismiss}
       navigationDestination={{
-        isPresented: !!page, onChanged,
+        isPresented: presented, onChanged,
         content: destinationContent ?? <VStack />,
       }}>
       {showReload ? <HomeNotice key="reload" text={t.homeReload} /> : null}

@@ -66,7 +66,7 @@ export function useCatalogSearch() {
 
 export function CatalogPage({ app, title, source, initialFilter = "all", initialSort = "updated", initialTag = "" }: CatalogOptions & { app: Hub }) {
   const { term, searchable, onSubmit } = useCatalogSearch()
-  const { page, push, dismiss, onChanged } = useDestination<Entry>()
+  const { page, presented, push, onChanged } = useDestination<Entry>()
   const [filter, setFilter] = useState<Filter>(initialFilter)
   const [sort, setSort] = useState<Sort>(initialSort)
   const [tag, setTag] = useState(initialTag)
@@ -105,9 +105,8 @@ export function CatalogPage({ app, title, source, initialFilter = "all", initial
   return (
     <List listStyle="plain" navigationTitle={pageTitle} navigationBarTitleDisplayMode="inline"
       searchable={searchable} onSubmit={onSubmit} refreshable={refresh}
-      onAppear={dismiss}
       navigationDestination={{
-        isPresented: !!page, onChanged,
+        isPresented: presented, onChanged,
         content: page ? <DetailPage key={page.id} app={app} entry={page.target} /> : <VStack />,
       }}
       toolbar={{ topBarTrailing: (
