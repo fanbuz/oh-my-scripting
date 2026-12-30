@@ -15,6 +15,8 @@ const OFFICIAL_URLS = [
 ]
 const RELEASE_TTL = 4 * 60 * 60 * 1000
 const MAX_COOLDOWN = 60 * 60 * 1000
+// GitHub allows 60 anonymous requests an hour, shared with the user’s own sources.
+const TOTALS_REPO_LIMIT = 24
 const officialHosts = new Set(["raw.githubusercontent.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"])
 
 export function parseSource(input: string): Source | undefined {
@@ -169,7 +171,7 @@ export async function loadOfficial(): Promise<Snapshot> {
         maxBytes: INDEX_LIMIT,
         allowUrl: (target) => !target.port && officialHosts.has(target.hostname),
       })
-      return snapshot(registryEntries(value, OFFICIAL_ID))
+      return withCachedTotals(snapshot(registryEntries(value, OFFICIAL_ID)))
     } catch (error) {
       lastError = error
     }
@@ -300,6 +302,44 @@ export function addReleaseAssets(entries: Entry[], assets: Asset[], notesByTag: 
       updatedAt: entry.updatedAt ?? asset.publishedAt,
     }
   })
+}
+
+// The registry only counts the release it links to, so every new version starts again from zero.
+function addTotals(official: Snapshot, assetsByRepo: Map<string, Asset[]>): Snapshot {
+  const totals = new Map<string, number>()
+  for (const [repo, assets] of assetsByRepo) {
+    const entries = official.entries.filter((entry) => entry.repo?.toLowerCase() === repo)
+    for (const { canonicalId, downloadCount } of addReleaseAssets(entries, assets)) totals.set(canonicalId, downloadCount)
+  }
+  let changed = false
+  const entries = official.entries.map((entry) => {
+    const downloadCount = totals.get(entry.canonicalId) ?? 0
+    if (downloadCount <= entry.downloadCount) return entry
+    changed = true
+    return { ...entry, downloadCount, downloadScope: "cumulative" as const }
+  })
+  return changed ? { ...official, entries } : official
+}
+
+const releaseRepos = (official: Snapshot) =>
+  [...new Set(official.entries.flatMap(({ repo, releaseTag }) => repo && releaseTag ? [repo.toLowerCase()] : []))].slice(0, TOTALS_REPO_LIMIT)
+
+function withCachedTotals(official: Snapshot): Snapshot {
+  try {
+    const cache = loadReleaseCache()
+    return addTotals(official, new Map(releaseRepos(official).flatMap((repo) =>
+      Object.hasOwn(cache, repo) ? [[repo, cache[repo].assets] as const] : [])))
+  } catch {
+    return official
+  }
+}
+
+/** Adds up the downloads of recent releases. Returns the same snapshot when there is nothing to change. */
+export async function withReleaseTotals(official: Snapshot): Promise<Snapshot> {
+  const results = await inGroups(releaseRepos(official), async (repo) => [repo, (await releasesFor(repo)).assets] as const)
+  const updated = addTotals(official, new Map(results.flatMap((result) => result.status === "fulfilled" ? [result.value] : [])))
+  // The index cache keeps the newer snapshot, so this one has to count as newer than the one it replaces.
+  return updated === official ? official : { ...updated, refreshedAt: official.refreshedAt + 1 }
 }
 
 async function loadGitHub(source: Extract<Source, { kind: "github" }>, official: Entry[], force: boolean, previous?: Snapshot): Promise<Snapshot> {

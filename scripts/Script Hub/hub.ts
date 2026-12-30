@@ -2,7 +2,7 @@ import { Script, useObservable, useRef } from "scripting"
 import { importEntry } from "./actions"
 import { t } from "./i18n"
 import { compareVersions, currentHubName, hasExactOrigin, matchInstalled, refreshInstalled, refreshSingleInstalled, sameAuthor } from "./installed"
-import { loadOfficial, loadSource, mergeEntries, OFFICIAL_ID, preferredEntry } from "./registry"
+import { loadOfficial, loadSource, mergeEntries, OFFICIAL_ID, preferredEntry, withReleaseTotals } from "./registry"
 import { HttpError, sanitizeDisplayText } from "./safe"
 import { clearIndex, HISTORY_LIMIT, loadHistory, loadLocal, loadSettings, mergeIndex, readIndex, recentTimestamp, saveIndexMerged, saveLocal, updateHistory, updateSettings } from "./store"
 import type { Entry, InstallRecord, LocalScript, Match, PendingImport, Settings, Snapshot, Source } from "./types"
@@ -198,6 +198,16 @@ export function useHub({ close, onImportStarted }: HubOptions = {}): Hub {
     }
   }
 
+  // Runs after the index is on screen, so a slow GitHub never holds up browsing.
+  async function addDownloadTotals(official: Snapshot, clearVersion: number) {
+    try {
+      const updated = await withReleaseTotals(official)
+      if (updated !== official) updateSnapshots({ [OFFICIAL_ID]: updated }, { silent: true }, clearVersion)
+    } catch {
+      // Keep the registry’s own counts.
+    }
+  }
+
   function refresh(id: string, force = false): Promise<void> {
     const active = refreshes.current.get(id)
     if (active) return active
@@ -211,6 +221,7 @@ export function useHub({ close, onImportStarted }: HubOptions = {}): Hub {
       try {
         const next = await fetchSnapshot(id, source, force, data.value.snapshots[OFFICIAL_ID]?.entries ?? [])
         if (next) updateSnapshots({ [id]: next }, {}, clearVersion)
+        if (next && id === OFFICIAL_ID) void addDownloadTotals(next, clearVersion)
       } finally {
         refreshes.current.delete(id)
         change({ refreshing: data.value.refreshing.filter((item) => item !== id) })
@@ -238,6 +249,7 @@ export function useHub({ close, onImportStarted }: HubOptions = {}): Hub {
         if (snapshot) loaded[source.id] = snapshot
       }
       if (Object.keys(loaded).length) updateSnapshots(loaded, options, clearVersion)
+      if (official) void addDownloadTotals(official, clearVersion)
     })().catch(() => change({ cacheError: t.cacheReadError })).finally(() => {
       batchRefresh.current = undefined
       change({ refreshing: [] })

@@ -14,7 +14,7 @@ Browse scripts from Scripting’s official registry and your own subscriptions. 
 
 ## Features | 功能
 
-- Discover featured scripts, recent updates, popular downloads, and widgets. Browse by category or source, or search by script name, author, and tag.<br>浏览精选脚本、最近更新、热门下载和桌面小组件。按分类或来源浏览，或按脚本名、作者和标签搜索。
+- Discover a new set of featured scripts every day, recent updates, popular downloads, and widgets. Browse by category or source, or search by script name, author, and tag.<br>浏览每日更换的推荐脚本、最近更新、热门下载和桌面小组件。按分类或来源浏览，或按脚本名、作者和标签搜索。
 - See release history, package sizes, and permission changes in script details, alongside the README.<br>在详情页查看版本记录、安装包体积、新增权限和 README。
 - **GitHub ★** is the star count of the script's GitHub repository, so scripts in one repository share the same number. It is not a count of favorites. Your own favorites use a bookmark and stay on your device.<br>**GitHub ★** 是脚本所在 GitHub 仓库的 Star 数，同一仓库的脚本数字相同，并非收藏人数。您自己的收藏用书签图标表示，只保存在本机。
 - Review recent imports in Installed. Local version checks can verify the import after it finishes.<br>在「已安装」查看近期导入记录。启用版本检测后，可在导入完成后核对结果。

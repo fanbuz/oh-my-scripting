@@ -1,5 +1,6 @@
 import { Button, Device, HStack, Image, List, Rectangle, RoundedRectangle, ScrollView, ScrollViewReader, Spacer, Text, useEffect, useRef, useState, VStack, ZStack } from "scripting"
 import { authorName } from "../actions"
+import { dailyFeatured, heat } from "../featured"
 import { isChinese, localized, t } from "../i18n"
 import type { Hub } from "../hub"
 import { OFFICIAL_ID, preferredEntry } from "../registry"
@@ -34,10 +35,6 @@ function limitByRepo(entries: Entry[], perRepo: number, limit: number) {
     if (selected.length === limit) break
   }
   return selected
-}
-
-function heat(entry: Entry) {
-  return Math.log1p(entry.downloadCount) * 2 + Math.log1p(entry.stars)
 }
 
 function widgetScore(entry: Entry, now: number) {
@@ -87,11 +84,8 @@ export function DiscoverPage({ app, home }: { app: Hub; home?: HomeNavigation })
   }, [homeReselect, presented])
   const columnWidth = Math.min(Math.max(276, Device.screen.width - 50), 348)
   const byHeat = (a: Entry, b: Entry) => heat(b) - heat(a) || compareEntries(a, b, "updated")
-  const featureScore = (entry: Entry) => heat(entry) + (entry.trust === "official" ? 3 : 0)
   const now = Date.now()
-  const featured = term ? [] : limitByRepo(entries.filter((entry) => localized(entry.summary) &&
-    (entry.trust === "official" || entry.downloadCount >= 100 || entry.stars >= 30))
-    .sort((a, b) => featureScore(b) - featureScore(a) || compareEntries(a, b, "updated")), 1, 3)
+  const featured = term ? [] : dailyFeatured(entries, new Date(now))
   const shelves = term ? [] : [
     {
       title: t.updated, options: { title: t.updated, initialSort: "updated" } as const,
@@ -100,7 +94,7 @@ export function DiscoverPage({ app, home }: { app: Hub; home?: HomeNavigation })
     },
     {
       title: t.popular, options: { title: t.popular, initialSort: "downloads" } as const,
-      entries: limitByRepo(entries.filter((entry) => entry.downloadScope === "release" && entry.downloadCount > 0)
+      entries: limitByRepo(entries.filter((entry) => entry.downloadCount > 0)
         .sort((a, b) => compareEntries(a, b, "downloads")), 3, 9),
     },
     {
