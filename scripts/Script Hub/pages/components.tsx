@@ -139,8 +139,10 @@ export function StatsLine({ entry, onDark = false }: { entry: Entry; onDark?: bo
     <HStack spacing={10} accessibilityElement="combine">
       {entry.stars > 0 ? (
         <HStack spacing={3}>
+          <Text font="caption2" foregroundStyle={color} lineLimit={1}>GitHub</Text>
           <Image systemName="star.fill" font="caption2" foregroundStyle={color} accessibilityHidden />
-          <Text font="caption2" foregroundStyle={color} monospacedDigit lineLimit={1}>
+          <Text font="caption2" foregroundStyle={color} monospacedDigit lineLimit={1}
+            accessibilityLabel={t.repositoryStars + " " + formatCount(entry.stars, isChinese)}>
             {formatCount(entry.stars, isChinese)}
           </Text>
         </HStack>
@@ -162,7 +164,7 @@ export function CatalogRow({ app, entry, onOpen }: RowProps) {
   const preferred = preferredEntry(entry, snapshots[OFFICIAL_ID]?.entries ?? [])
   const match = matchForEntry(preferred, matches)
   const favorite = settings.favorites.includes(entry.canonicalId) || settings.favorites.includes(preferred.canonicalId)
-  const favoriteButton = <Button title={favorite ? t.unfavorite : t.favorite} systemImage={favorite ? "star.slash" : "star"}
+  const favoriteButton = <Button title={favorite ? t.unfavorite : t.favorite} systemImage={favorite ? "bookmark.slash" : "bookmark"}
     action={() => app.favorite(entry)} />
   const action = entryAction(app, entry, match)
   const note = match && "status" in match && match.status === "updateAvailable" ? t.updateAvailable

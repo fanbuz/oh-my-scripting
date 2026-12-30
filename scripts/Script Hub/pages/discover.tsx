@@ -16,7 +16,7 @@ const categories: { title: string; icon: string; tint: string; filter: Filter }[
   { title: t.allScripts, icon: "square.grid.2x2.fill", tint: "systemBlue", filter: "all" },
   { title: t.official, icon: "checkmark.seal.fill", tint: "systemIndigo", filter: "official" },
   { title: t.widgets, icon: "rectangle.3.group.fill", tint: "systemOrange", filter: "widgets" },
-  { title: t.favorites, icon: "star.fill", tint: "systemPink", filter: "favorites" },
+  { title: t.favorites, icon: "bookmark.fill", tint: "systemPink", filter: "favorites" },
 ]
 
 function limitByRepo(entries: Entry[], perRepo: number, limit: number) {
@@ -175,12 +175,10 @@ function HeroCard({ app, entry, width, onOpen }: { app: Hub; entry: Entry; width
             <RowButton onOpen={onOpen}>
               <HStack spacing={10} accessibilityElement="combine">
                 <IconTile entry={entry} size={42} elevated />
-                <VStack alignment="leading" spacing={3}>
+                <VStack alignment="leading" spacing={2}>
                   <Text font="subheadline" fontWeight="bold" foregroundStyle="white" lineLimit={1}>{entryName(entry)}</Text>
-                  <HStack spacing={8}>
-                    <Text font="caption" foregroundStyle="rgba(255,255,255,0.82)" lineLimit={1}>{authorName(entry)}</Text>
-                    <StatsLine entry={entry} onDark />
-                  </HStack>
+                  <Text font="caption" foregroundStyle="rgba(255,255,255,0.82)" lineLimit={1}>{authorName(entry)}</Text>
+                  <StatsLine entry={entry} onDark />
                 </VStack>
               </HStack>
             </RowButton>

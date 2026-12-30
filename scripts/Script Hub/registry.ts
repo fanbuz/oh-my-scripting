@@ -133,7 +133,8 @@ export function normalizeEntry(value: unknown, sourceId: string, github?: { repo
     tags: readLabels(item.tags),
     downloadCount,
     downloadScope: downloadCount > 0 ? "release" : undefined,
-    stars: count(item.repoStars ?? item.stars),
+    // Stars are shown as GitHub’s, so ignore counts that don’t belong to a GitHub repository.
+    stars: repo ? count(item.repoStars ?? item.stars) : 0,
     addedAt: date(item.addedAt),
     updatedAt: date(item.updatedAt),
     githubVerified: sourceId === OFFICIAL_ID || !!github,
@@ -316,7 +317,7 @@ async function loadGitHub(source: Extract<Source, { kind: "github" }>, official:
     const entry = normalizeEntry({
       ...meta, slug: slug || stem || "script", tags: tags ?? meta.tags,
       sourceUrl: undefined,
-      package: undefined, downloadUrl: undefined,
+      package: undefined, downloadUrl: undefined, repoStars: undefined, stars: undefined,
     }, id, { repo, ref, path })
     if (!entry) throw new Error("Invalid script metadata")
     return { ...entry, sourceUrl: githubTreeUrl(repo, ref, path) }

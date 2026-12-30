@@ -101,7 +101,7 @@ export function DetailPage({ app, entry: initial, local: selected }: { app: Hub;
             <Button buttonStyle="borderless" accessibilityLabel={favorite ? t.unfavorite : t.favorite}
               action={() => { HapticFeedback.selection(); animate(() => app.favorite(requested)) }}>
               <VStack frame={{ minWidth: 44, minHeight: 44 }} contentShape="rect" {...springAnimation(favorite)}>
-                <Image systemName={favorite ? "star.fill" : "star"} foregroundStyle={favorite ? "systemOrange" : "accentColor"}
+                <Image systemName={favorite ? "bookmark.fill" : "bookmark"} foregroundStyle={favorite ? "systemOrange" : "accentColor"}
                   font="body" frame={{ width: 36, height: 36 }} {...glassOrMaterial("capsule")} shadow={GLASS_SHADOW} />
               </VStack>
             </Button>
