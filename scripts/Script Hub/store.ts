@@ -104,6 +104,11 @@ export function hydrateSnapshots(snapshots: Record<string, Snapshot>): Record<st
       for (const key of entryArrays) {
         if (!Array.isArray(hydrated[key])) hydrated[key] = []
       }
+      // 1.2.3 and earlier stored the sum of all releases.
+      if ((hydrated.downloadScope as string) === "cumulative") {
+        hydrated.downloadCount = Math.max(0, ...(hydrated.releaseHistory ?? []).map((release) => release.downloads))
+        hydrated.downloadScope = "peak"
+      }
       if (hydrated.downloadCount > 0) hydrated.downloadScope ??= "release"
       return hydrated
     }),

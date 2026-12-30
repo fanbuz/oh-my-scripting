@@ -16,7 +16,7 @@ const OFFICIAL_URLS = [
 const RELEASE_TTL = 4 * 60 * 60 * 1000
 const MAX_COOLDOWN = 60 * 60 * 1000
 // GitHub allows 60 anonymous requests an hour, shared with the user’s own sources.
-const TOTALS_REPO_LIMIT = 24
+const PEAK_REPO_LIMIT = 30
 const officialHosts = new Set(["raw.githubusercontent.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"])
 
 export function parseSource(input: string): Source | undefined {
@@ -171,7 +171,7 @@ export async function loadOfficial(): Promise<Snapshot> {
         maxBytes: INDEX_LIMIT,
         allowUrl: (target) => !target.port && officialHosts.has(target.hostname),
       })
-      return withCachedTotals(snapshot(registryEntries(value, OFFICIAL_ID)))
+      return withCachedPeaks(snapshot(registryEntries(value, OFFICIAL_ID)))
     } catch (error) {
       lastError = error
     }
@@ -289,7 +289,9 @@ export function addReleaseAssets(entries: Entry[], assets: Asset[], notesByTag: 
       if (!byTag.has(choice.tag)) byTag.set(choice.tag, choice)
     }
     const releases = [...byTag.values()].sort(byPublishedAt)
-    const downloadCount = releases.reduce((total, release) => total + release.downloads, 0)
+    // GitHub counts downloads, not people, so adding releases up would count everyone who updates again
+    // and favor frequent releases. The busiest release comes closest to how many use the script.
+    const downloadCount = Math.max(...releases.map((release) => release.downloads))
     const releaseHistory = releases.slice(0, 10).map((release) => ({
       tag: release.tag, downloads: release.downloads, publishedAt: release.publishedAt,
       size: release.size, notes: notesFor(release),
@@ -297,7 +299,7 @@ export function addReleaseAssets(entries: Entry[], assets: Asset[], notesByTag: 
     return {
       ...entry, downloadUrl: asset.url, releaseTag: asset.tag, releasePublishedAt: asset.publishedAt,
       packageSize: asset.size ?? entry.packageSize, releaseNotes: notesFor(asset) ?? entry.releaseNotes, installMethod: "release",
-      downloadCount, downloadScope: releases.length > 1 && downloadCount > 0 ? "cumulative" : "release",
+      downloadCount, downloadScope: releases.length > 1 && downloadCount > 0 ? "peak" : "release",
       releaseHistory,
       updatedAt: entry.updatedAt ?? asset.publishedAt,
     }
@@ -305,39 +307,42 @@ export function addReleaseAssets(entries: Entry[], assets: Asset[], notesByTag: 
 }
 
 // The registry only counts the release it links to, so every new version starts again from zero.
-function addTotals(official: Snapshot, assetsByRepo: Map<string, Asset[]>): Snapshot {
-  const totals = new Map<string, number>()
+function addPeaks(official: Snapshot, assetsByRepo: Map<string, Asset[]>): Snapshot {
+  const peaks = new Map<string, number>()
   for (const [repo, assets] of assetsByRepo) {
     const entries = official.entries.filter((entry) => entry.repo?.toLowerCase() === repo)
-    for (const { canonicalId, downloadCount } of addReleaseAssets(entries, assets)) totals.set(canonicalId, downloadCount)
+    for (const { canonicalId, downloadCount } of addReleaseAssets(entries, assets)) peaks.set(canonicalId, downloadCount)
   }
   let changed = false
   const entries = official.entries.map((entry) => {
-    const downloadCount = totals.get(entry.canonicalId) ?? 0
+    const downloadCount = peaks.get(entry.canonicalId) ?? 0
     if (downloadCount <= entry.downloadCount) return entry
     changed = true
-    return { ...entry, downloadCount, downloadScope: "cumulative" as const }
+    return { ...entry, downloadCount, downloadScope: "peak" as const }
   })
   return changed ? { ...official, entries } : official
 }
 
+// Repositories the registry found a release for come first, in case GitHub cuts the rest off.
+// The others can still have releases, for example when the source is newer than the last package.
 const releaseRepos = (official: Snapshot) =>
-  [...new Set(official.entries.flatMap(({ repo, releaseTag }) => repo && releaseTag ? [repo.toLowerCase()] : []))].slice(0, TOTALS_REPO_LIMIT)
+  [...new Set([...official.entries.filter((entry) => entry.releaseTag), ...official.entries]
+    .flatMap(({ repo }) => repo ? [repo.toLowerCase()] : []))].slice(0, PEAK_REPO_LIMIT)
 
-function withCachedTotals(official: Snapshot): Snapshot {
+function withCachedPeaks(official: Snapshot): Snapshot {
   try {
     const cache = loadReleaseCache()
-    return addTotals(official, new Map(releaseRepos(official).flatMap((repo) =>
+    return addPeaks(official, new Map(releaseRepos(official).flatMap((repo) =>
       Object.hasOwn(cache, repo) ? [[repo, cache[repo].assets] as const] : [])))
   } catch {
     return official
   }
 }
 
-/** Adds up the downloads of recent releases. Returns the same snapshot when there is nothing to change. */
-export async function withReleaseTotals(official: Snapshot): Promise<Snapshot> {
+/** Counts the busiest of the recent releases. Returns the same snapshot when there is nothing to change. */
+export async function withReleasePeaks(official: Snapshot): Promise<Snapshot> {
   const results = await inGroups(releaseRepos(official), async (repo) => [repo, (await releasesFor(repo)).assets] as const)
-  const updated = addTotals(official, new Map(results.flatMap((result) => result.status === "fulfilled" ? [result.value] : [])))
+  const updated = addPeaks(official, new Map(results.flatMap((result) => result.status === "fulfilled" ? [result.value] : [])))
   // The index cache keeps the newer snapshot, so this one has to count as newer than the one it replaces.
   return updated === official ? official : { ...updated, refreshedAt: official.refreshedAt + 1 }
 }
@@ -425,7 +430,7 @@ export function preferredEntry(entry: Entry, official: Entry[]): Entry {
 
 export function detailEntry(requested: Entry, official: Entry[]): Entry {
   const entry = preferredEntry(requested, official)
-  if (entry === requested || (requested.downloadScope !== "cumulative" && !requested.releaseHistory?.length)) return entry
+  if (entry === requested || (requested.downloadScope !== "peak" && !requested.releaseHistory?.length)) return entry
   return {
     ...entry,
     downloadCount: requested.downloadCount,

@@ -228,7 +228,7 @@ export function buildMetrics(entry: Entry, match?: Match, method?: string) {
   const size = formatBytes(entry.packageSize ?? entry.sourceSize)
   return [
     entry.downloadCount > 0 && { title: t.downloadsLabel, value: formatCount(entry.downloadCount, isChinese),
-      subtitle: entry.downloadScope === "cumulative" ? t.cumulativeDownloads : t.releaseDownloads },
+      subtitle: entry.downloadScope === "peak" ? t.peakDownloads : t.releaseDownloads },
     entry.stars > 0 && { title: t.repositoryStars, value: formatCount(entry.stars, isChinese), subtitle: "GitHub" },
     entry.version && { title: t.version, value: versionLabel(entry.version), subtitle: match ? statusText(match) : method },
     updated && { title: t.updated, value: formatRelativeDate(updated, isChinese), subtitle: formatShortDate(updated, isChinese) },

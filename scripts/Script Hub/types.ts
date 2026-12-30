@@ -49,7 +49,7 @@ export type Entry = {
   hasChangelog?: boolean
   lastCommitMessage?: string
   lastCommitUrl?: string
-  downloadScope?: "release" | "cumulative"
+  downloadScope?: "release" | "peak"
   releaseHistory?: ReleaseRecord[]
   permissions: string[]
   permissionsAdded: string[]
