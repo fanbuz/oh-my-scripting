@@ -10,7 +10,7 @@ One or two sentences on what it does.
 
 > Images are rendered from the script's own code with sample data.<br>图片由脚本代码配合示例数据生成。
 
-**[Import · 导入](IMPORT_LINK)** | [All scripts · 全部脚本](../../README.md)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2FSLUG.scripting%22%5D)** | [All scripts · 全部脚本](../../README.md)
 
 ## Features | 功能
 

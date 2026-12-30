@@ -10,7 +10,7 @@ Browse scripts from Scripting’s official registry and your own subscriptions. 
 
 > Images are rendered from the script's own code with sample data. Scripts, authors, and numbers are made up.<br>图片由脚本代码配合示例数据生成。其中的脚本、作者与数字均为虚构。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fscript-hub-v1.1.5%2Fscript-hub.scripting%22%5D)** | [All scripts · 全部脚本](../../README.md)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fscript-hub.scripting%22%5D)** | [All scripts · 全部脚本](../../README.md)
 
 ## Features | 功能
 
@@ -26,7 +26,3 @@ Browse scripts from Scripting’s official registry and your own subscriptions. 
 Script Hub requests `fileSystem` when you tap **Enable Version Checks** in **Installed**. It reads each installed script’s `script.json` to check its version and source. If access is denied, you can enable File System under **Scripting Settings → Script Permissions**.
 
 脚本集市在您进入「已安装」并点「启用版本检测」后请求 `fileSystem` 权限，用于读取已安装脚本的 `script.json`，核对版本和来源。如果先前拒绝了权限，可在「Scripting 设置 → 脚本权限」中重新开启文件权限。
-
-Script Hub has its own `script-hub-v<version>` release channel. Its import link points to a specific release.
-
-脚本集市使用独立的 `script-hub-v<version>` 发行版通道，导入链接指向具体版本。

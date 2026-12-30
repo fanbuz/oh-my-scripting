@@ -25,7 +25,8 @@ def badge(slug):
 
 def imports(line, slug):
     link = re.match(r"\*\*\[Import · 导入\]\((https://scripting\.fun/import_scripts\?urls=[^\s()]+)\)\*\* \| ", line)
-    return bool(link) and f"{REPO}/releases/" in unquote(link[1]) and unquote(link[1]).endswith(f'/{slug}.scripting"]')
+    # Links to one version go stale once shared.
+    return bool(link) and unquote(link[1]).endswith(f'["{REPO}/releases/latest/download/{slug}.scripting"]')
 
 
 def is_image(block, folder):

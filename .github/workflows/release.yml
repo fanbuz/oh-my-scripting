@@ -1,16 +1,16 @@
 name: Release packages
 
-# Packs the scripts whenever one changes. The Import links download these packages, and GitHub counts each download.
+# Packs every script whenever one changes, so the Import links under releases/latest never go out of date.
+# GitHub counts each download.
 # The script library only uses a package that is newer than the script's last commit.
 on:
   push:
     branches: [main]
     paths:
       - "scripts/**"
-      - "!scripts/Script Hub/**"
-      - "!scripts/Wall Gallery/**"
       - scripting-repo.json
       - tools/package.py
+      - tools/release-notes.py
       - .github/workflows/release.yml
   workflow_dispatch:
 
@@ -31,13 +31,15 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Tags, to tell which scripts changed.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node tools/check-secrets.mjs
       - run: python3 tools/check-readme.py
       - name: Pack the scripts
-        run: python3 tools/package.py "$RUNNER_TEMP/packages" --exclude script-hub,wall-gallery | tee "$RUNNER_TEMP/versions"
+        run: python3 tools/package.py "$RUNNER_TEMP/packages" | tee "$RUNNER_TEMP/versions"
       - name: Publish them unless nothing changed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,29 +53,23 @@ jobs:
           if diff -q ../built ../published > /dev/null; then
             echo "Nothing changed"
           else
+            previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+            (cd "$GITHUB_WORKSPACE" && python3 tools/release-notes.py "$previous") > ../notes.md
+            printf '\nPacked from %s. | 由该提交自动打包。\n' "$GITHUB_SHA" >> ../notes.md
             title="$(date -u +%Y-%m-%d) · $(paste -sd, ../versions | sed 's/,/, /g')"
             gh release create "$TAG" ./*.scripting --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-              --title "$title" --notes "Packed from $GITHUB_SHA. | 由该提交自动打包。"
+              --title "$title" --notes-file ../notes.md
             # Compare checksums instead of downloading, which would add to the download counts.
             digests "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > ../published
             diff -u ../built ../published
           fi
-      - name: Verify Latest and check the Discovery window
+      - name: Verify Latest
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          releases="repos/$GITHUB_REPOSITORY/releases"
-          latest="$(gh api "$releases/latest" --jq .tag_name)"
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
           if [[ "$latest" != packages-* ]]; then
             echo "::error::Latest release must use a packages- tag (found $latest)."
             exit 1
-          fi
-          hub_position="$(gh api "$releases?per_page=20" --jq 'to_entries | map(select(.value.tag_name | startswith("script-hub-v")) | .key + 1) | first // 99')"
-          if (( hub_position > 15 )); then
-            echo "::warning::The newest Script Hub release is at position $hub_position in the 20-release Discovery window."
-          fi
-          gallery_position="$(gh api "$releases?per_page=20" --jq 'to_entries | map(select(.value.tag_name | startswith("wall-gallery-v")) | .key + 1) | first // 99')"
-          if (( gallery_position > 15 )); then
-            echo "::warning::The newest Wall Gallery release is at position $gallery_position in the 20-release Discovery window."
           fi

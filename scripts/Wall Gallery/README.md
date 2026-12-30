@@ -10,7 +10,7 @@ Daily Bing photography and Wallhaven wallpapers for iPhone and iPad. Browse the 
 
 > Images are rendered from the script's own code. The pictures shown are generated samples, not Bing or Wallhaven images.<br>图片由脚本代码生成。图中画面为生成的示例，并非必应或 Wallhaven 的图片。
 
-**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Fdownload%2Fwall-gallery-v1.0.3%2Fwall-gallery.scripting%22%5D)** | [All scripts · 全部脚本](../../README.md)
+**[Import · 导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Ffanbuz%2Foh-my-scripting%2Freleases%2Flatest%2Fdownload%2Fwall-gallery.scripting%22%5D)** | [All scripts · 全部脚本](../../README.md)
 
 ## Gallery and widget | 画廊与小组件
 
