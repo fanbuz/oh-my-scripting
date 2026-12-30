@@ -19,10 +19,15 @@ const en = {
   rateLimited: "GitHub rate limit reached. Using cached packages or source directories.",
   releaseUnavailable: "GitHub release data is unavailable. Using cached packages or source directories.",
   settingsError: "Couldn’t save settings", cacheError: "Couldn’t save the index cache",
+  cacheReadError: "Couldn’t read the saved data", verifyError: "Couldn’t check the installation",
   install: "Install", update: "Update", run: "Run", edit: "Open in Editor",
   verify: "Check installation", pending: "Waiting for import", pendingHint: "Finish importing in Scripting, then check here.",
   pendingPermission: "Enable local version checks in Installed to verify the import.",
   importUnconfirmed: "The installed version is unchanged or the import could not be verified.",
+  importAgain: "Import Again", abandonPending: "Stop Waiting", abandonAllPending: "Clear Pending Imports",
+  abandonAllPendingMessage: "Stop waiting for all pending imports? Their history will be kept.",
+  homeReload: "New version installed. Touch and hold the Home tab, then choose Reload.",
+  homeUpdates: (n: number) => `${n} to update`, homePending: (n: number) => `${n} to check`,
   choseDifferentSource: "A different source is already linked to this local script.",
   author: "Author", unknownAuthor: "Unknown author", repository: "Repository", website: "Website", method: "Install method",
   releaseMethod: "Release package", sourceMethod: "Source directory", version: "Version", localVersion: "Local version",
@@ -66,7 +71,7 @@ const en = {
   showMore: "More", showLess: "Less",
   history: "Downloads & Install History", historyEmpty: "No imports opened yet.", historyMore: "Show All",
   clearHistory: "Clear History", clearHistoryMessage: "Clear the download and installation history on this device?",
-  historyError: "Couldn’t save install history", launched: "Import Opened", verified: "Verified", lastOperation: "Last Activity",
+  historyError: "Couldn’t save install history", launched: "Import Opened", verified: "Verified", abandoned: "Stopped Waiting", lastOperation: "Last Activity",
 }
 
 const zh: typeof en = {
@@ -83,9 +88,14 @@ const zh: typeof en = {
   rateLimited: "已达到 GitHub 请求限额，正在使用缓存安装包或源码目录。",
   releaseUnavailable: "无法获取 GitHub Release 信息，正在使用缓存安装包或源码目录。",
   settingsError: "无法保存设置", cacheError: "无法保存索引缓存",
+  cacheReadError: "无法读取已保存的数据", verifyError: "无法核对安装结果",
   install: "安装", update: "更新", run: "运行", edit: "在编辑器中打开",
   verify: "核对安装结果", pending: "等待导入", pendingHint: "请先在 Scripting 完成导入，再回来核对。",
   pendingPermission: "请在「已安装」启用本地版本检测，以核对导入结果。",
+  importAgain: "重新导入", abandonPending: "放弃等待", abandonAllPending: "清除待核对项",
+  abandonAllPendingMessage: "放弃等待所有待核对的导入？历史记录会保留。",
+  homeReload: "新版本已安装，长按底部首页图标选择「重新加载」。",
+  homeUpdates: (n: number) => `${n} 项可更新`, homePending: (n: number) => `${n} 项待核对`,
   importUnconfirmed: "本机版本未变化，或暂时无法核实导入结果。",
   choseDifferentSource: "此本机脚本已关联其他来源。",
   author: "作者", unknownAuthor: "作者未知", repository: "仓库", website: "主页", method: "安装方式",
@@ -130,7 +140,7 @@ const zh: typeof en = {
   showMore: "展开", showLess: "收起",
   history: "下载与安装记录", historyEmpty: "暂无导入记录。", historyMore: "展开全部",
   clearHistory: "清空记录", clearHistoryMessage: "清空本机的下载与安装记录？",
-  historyError: "无法保存安装记录", launched: "已打开导入", verified: "已核对", lastOperation: "上次操作",
+  historyError: "无法保存安装记录", launched: "已打开导入", verified: "已核对", abandoned: "已放弃等待", lastOperation: "上次操作",
 }
 
 export const t = isChinese ? zh : en

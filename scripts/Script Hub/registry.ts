@@ -3,16 +3,18 @@ import {
   HttpError, INDEX_LIMIT, METADATA_LIMIT, object, readAuthor, readLabels, readLocalized, repoPath,
   repository, sameOriginUrl, sanitizeDisplayText, sanitizeMultilineText, stableId, systemColorNames,
 } from "./safe"
-import { loadCooldown, loadReleaseCache, saveCooldown, saveReleaseCache } from "./store"
+import { loadCooldown, loadReleaseCache, recentTimestamp, saveCooldown, saveReleaseCache } from "./store"
 import type { Asset } from "./store"
+import { OFFICIAL_ID } from "./types"
 import type { Entry, ReleaseRecord, Snapshot, Source, Trust } from "./types"
 
-export const OFFICIAL_ID = "official-registry"
+export { OFFICIAL_ID }
 const OFFICIAL_URLS = [
   "https://raw.githubusercontent.com/ScriptingApp/scripts/registry/registry.json",
   "https://github.com/ScriptingApp/scripts/releases/latest/download/registry.json",
 ]
 const RELEASE_TTL = 4 * 60 * 60 * 1000
+const MAX_COOLDOWN = 60 * 60 * 1000
 const officialHosts = new Set(["raw.githubusercontent.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"])
 
 export function parseSource(input: string): Source | undefined {
@@ -206,10 +208,13 @@ function releasesFor(repo: string) {
 }
 
 async function loadReleases(repo: string, key: string): Promise<Releases> {
+  const now = Date.now()
   const old = loadReleaseCache()[key]
-  if (old && Date.now() - old.fetchedAt < RELEASE_TTL) return old
+  const fetchedAt = recentTimestamp(old?.fetchedAt, now)
+  if (old && fetchedAt !== undefined && now - fetchedAt < RELEASE_TTL) return old
   const cached = { assets: old?.assets ?? [], notesByTag: old?.notesByTag ?? {} }
-  if (Date.now() < Math.max(githubCooldown, loadCooldown())) return { ...cached, notice: "rateLimited" }
+  const cooldown = Math.max(githubCooldown <= now + MAX_COOLDOWN ? githubCooldown : 0, loadCooldown() <= now + MAX_COOLDOWN ? loadCooldown() : 0)
+  if (now < cooldown) return { ...cached, notice: "rateLimited" }
   const endpoint = new URL(`https://api.github.com/repos/${repo}/releases?per_page=20`)
   try {
     const body = await fetchJsonSafe(endpoint.href, {
@@ -245,7 +250,8 @@ async function loadReleases(repo: string, key: string): Promise<Releases> {
     return { ...result, notice: saved ? undefined : "releaseUnavailable" }
   } catch (error) {
     if (error instanceof HttpError && (error.status === 403 || error.status === 429)) {
-      githubCooldown = Math.max(Date.now() + 60_000, (error.rateLimitReset ?? 0) * 1000)
+      const failNow = Date.now()
+      githubCooldown = Math.min(Math.max(failNow + 60_000, (error.rateLimitReset ?? 0) * 1000), failNow + MAX_COOLDOWN)
       saveCooldown(githubCooldown)
       return { ...cached, notice: "rateLimited" }
     }
