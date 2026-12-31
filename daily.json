@@ -84,5 +84,97 @@
    "translate": 6,
    "workfree": 10
   }
+ },
+ "2026-12-31": {
+  "blackcccat/scripting-scripts": {
+   "ai-dashboard": 108,
+   "audiovolume": 10,
+   "awake": 24,
+   "cais": 38,
+   "calendar-pomodoro": 19,
+   "custom-alarm": 17,
+   "device-toolbox": 72,
+   "filestore": 48,
+   "fonts-installer": 31,
+   "gas-info": 38,
+   "loopback": 44,
+   "media-downloader": 42,
+   "memory-days": 19,
+   "package-helper": 39,
+   "password-generator": 12,
+   "pdfhelper": 17,
+   "photoslide": 17,
+   "regex-tester": 18,
+   "reloc-in-scripting": 2,
+   "rime-wanxiang-updater": 24,
+   "scripting-rime-keyboard": 17,
+   "scriptingport": 5,
+   "sleep-tracker": 29,
+   "surge-module-manager": 29,
+   "sysinfo": 25,
+   "tg-stickers-keyboard": 40,
+   "translator": 65,
+   "wloc": 69,
+   "workbuddy2api": 36,
+   "zdict": 33
+  },
+  "dookcss/scripting": {
+   "cloudflare": 43,
+   "hongguo": 33,
+   "kuw": 14,
+   "posthouse": 7,
+   "qinglong": 11,
+   "qqmusic": 9
+  },
+  "fanbuz/oh-my-scripting": {
+   "day-off": 25,
+   "loon-panel-plus": 210,
+   "price-gap": 117,
+   "script-hub": 877,
+   "wall-gallery": 24
+  },
+  "kyleniu0x00/scripting": {
+   "little-decision": 25,
+   "little-games": 54,
+   "moon-bay-gold-game": 29,
+   "shift-calendar": 15,
+   "weather-calendar-data": 108
+  },
+  "maqiaogongmin/scripting": {
+   "douban-media": 22,
+   "nba-glass": 4,
+   "qingdeng-kaotu": 2
+  },
+  "mayntya/asmr-one-scripting": {
+   "asmr-one": 391
+  },
+  "sngxpro3/sngxgba": {
+   "sngxgba": 6
+  },
+  "sngxpro3/sngxnes": {
+   "sngxnes": 36
+  },
+  "staryunlee/scripting": {
+   "ai-usage": 20,
+   "github-stars": 7,
+   "icon-library": 14,
+   "itemory": 10
+  },
+  "tempoit/testflight-magic": {
+   "testflight-remoteloopback": 3
+  },
+  "unmime/scripting-ip-status": {
+   "ip-status": 37
+  },
+  "worldhellotravel1999-hue/scripting": {
+   "overall": 13,
+   "report-ip": 36,
+   "tg-client": 18,
+   "translate": 12,
+   "workfree": 30
+  },
+  "zpiz/scripting": {
+   "family-device-dashboard": 11
+  }
  }
 }
