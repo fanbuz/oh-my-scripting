@@ -176,5 +176,98 @@
   "zpiz/scripting": {
    "family-device-dashboard": 11
   }
+ },
+ "2027-01-01": {
+  "blackcccat/scripting-scripts": {
+   "ai-dashboard": 70,
+   "audiovolume": 4,
+   "awake": 18,
+   "cais": 23,
+   "calendar-pomodoro": 5,
+   "custom-alarm": 21,
+   "device-toolbox": 92,
+   "filestore": 48,
+   "fonts-installer": 15,
+   "gas-info": 23,
+   "loopback": 39,
+   "media-downloader": 50,
+   "memory-days": 15,
+   "package-helper": 57,
+   "password-generator": 2,
+   "pdfhelper": 12,
+   "photoslide": 11,
+   "regex-tester": 14,
+   "reloc-in-scripting": 1,
+   "rime-wanxiang-updater": 12,
+   "scripting-rime-keyboard": 12,
+   "scriptingport": 7,
+   "sleep-tracker": 20,
+   "surge-module-manager": 31,
+   "sysinfo": 14,
+   "tg-stickers-keyboard": 38,
+   "translator": 114,
+   "wloc": 65,
+   "workbuddy2api": 24,
+   "zdict": 25
+  },
+  "dookcss/scripting": {
+   "cloudflare": 18,
+   "hongguo": 24,
+   "kuw": 6,
+   "posthouse": 2,
+   "qinglong": 5,
+   "qqmusic": 13
+  },
+  "fanbuz/oh-my-scripting": {
+   "day-off": 21,
+   "loon-panel-plus": 197,
+   "price-gap": 120,
+   "script-hub": 747,
+   "wall-gallery": 12
+  },
+  "kyleniu0x00/scripting": {
+   "little-decision": 23,
+   "little-games": 46,
+   "moon-bay-gold-game": 23,
+   "shift-calendar": 6,
+   "weather-calendar-data": 72
+  },
+  "maqiaogongmin/scripting": {
+   "douban-media": 20,
+   "nba-glass": 1
+  },
+  "mayntya/asmr-one-scripting": {
+   "asmr-one": 285
+  },
+  "sngxpro3/muse-panel-share": {
+   "musepanelshare": 1
+  },
+  "sngxpro3/sngxgba": {
+   "sngxgba": 1
+  },
+  "sngxpro3/sngxnes": {
+   "sngxnes": 24
+  },
+  "staryunlee/scripting": {
+   "ai-usage": 31,
+   "icon-library": 5,
+   "itemory": 9
+  },
+  "tempoit/testflight-magic": {
+   "testflight-remoteloopback": 3
+  },
+  "unmime/scripting-ip-status": {
+   "ip-status": 25
+  },
+  "worldhellotravel1999-hue/scripting": {
+   "overall": 6,
+   "report-ip": 12,
+   "tg-client": 12,
+   "translate": 3,
+   "workfree": 39
+  },
+  "zpiz/scripting": {
+   "family-device-dashboard": 4
+  }
  }
 }

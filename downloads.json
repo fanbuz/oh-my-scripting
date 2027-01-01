@@ -4,124 +4,124 @@
  "scripts": {
   "blackcccat/scripting-scripts": {
    "ai-dashboard": {
-    "peak": 1739,
-    "recent": 176
+    "peak": 70,
+    "recent": 246
    },
    "audiovolume": {
-    "peak": 33,
-    "recent": 11
+    "peak": 37,
+    "recent": 15
    },
    "awake": {
-    "peak": 76,
-    "recent": 32
+    "peak": 94,
+    "recent": 50
    },
    "cais": {
-    "peak": 124,
-    "recent": 55
+    "peak": 147,
+    "recent": 78
    },
    "calendar-pomodoro": {
-    "peak": 39,
-    "recent": 23
+    "peak": 44,
+    "recent": 28
    },
    "custom-alarm": {
-    "peak": 64,
-    "recent": 29
+    "peak": 85,
+    "recent": 50
    },
    "device-toolbox": {
-    "peak": 485,
-    "recent": 99
+    "peak": 577,
+    "recent": 191
    },
    "filestore": {
-    "peak": 324,
-    "recent": 55
+    "peak": 372,
+    "recent": 103
    },
    "fonts-installer": {
-    "peak": 1405,
-    "recent": 37
+    "peak": 1420,
+    "recent": 52
    },
    "gas-info": {
-    "peak": 246,
-    "recent": 49
+    "peak": 269,
+    "recent": 72
    },
    "loopback": {
-    "peak": 193,
-    "recent": 66
+    "peak": 232,
+    "recent": 105
    },
    "media-downloader": {
-    "peak": 222,
-    "recent": 46
+    "peak": 272,
+    "recent": 96
    },
    "memory-days": {
-    "peak": 68,
-    "recent": 29
+    "peak": 83,
+    "recent": 44
    },
    "package-helper": {
-    "peak": 1383,
-    "recent": 51
+    "peak": 1440,
+    "recent": 108
    },
    "password-generator": {
-    "peak": 54,
-    "recent": 16
+    "peak": 56,
+    "recent": 18
    },
    "pdfhelper": {
-    "peak": 128,
-    "recent": 18
-   },
-   "photoslide": {
-    "peak": 90,
-    "recent": 18
-   },
-   "regex-tester": {
-    "peak": 164,
-    "recent": 20
-   },
-   "reloc-in-scripting": {
-    "peak": 29,
-    "recent": 3
-   },
-   "rime-wanxiang-updater": {
-    "peak": 114,
-    "recent": 25
-   },
-   "scripting-rime-keyboard": {
-    "peak": 44,
-    "recent": 23
-   },
-   "scriptingport": {
-    "peak": 26,
-    "recent": 5
-   },
-   "sleep-tracker": {
-    "peak": 73,
-    "recent": 32
-   },
-   "surge-module-manager": {
-    "peak": 73,
-    "recent": 45
-   },
-   "sysinfo": {
-    "peak": 194,
+    "peak": 140,
     "recent": 30
    },
+   "photoslide": {
+    "peak": 101,
+    "recent": 29
+   },
+   "regex-tester": {
+    "peak": 178,
+    "recent": 34
+   },
+   "reloc-in-scripting": {
+    "peak": 30,
+    "recent": 4
+   },
+   "rime-wanxiang-updater": {
+    "peak": 126,
+    "recent": 37
+   },
+   "scripting-rime-keyboard": {
+    "peak": 56,
+    "recent": 35
+   },
+   "scriptingport": {
+    "peak": 33,
+    "recent": 12
+   },
+   "sleep-tracker": {
+    "peak": 93,
+    "recent": 52
+   },
+   "surge-module-manager": {
+    "peak": 104,
+    "recent": 76
+   },
+   "sysinfo": {
+    "peak": 208,
+    "recent": 44
+   },
    "tg-stickers-keyboard": {
-    "peak": 162,
-    "recent": 51
+    "peak": 200,
+    "recent": 89
    },
    "translator": {
-    "peak": 65,
-    "recent": 86
+    "peak": 179,
+    "recent": 200
    },
    "wloc": {
-    "peak": 131,
-    "recent": 95
+    "peak": 196,
+    "recent": 160
    },
    "workbuddy2api": {
-    "peak": 36,
-    "recent": 47
+    "peak": 60,
+    "recent": 71
    },
    "zdict": {
-    "peak": 189,
-    "recent": 40
+    "peak": 214,
+    "recent": 65
    }
   },
   "bluenight91/scripting-scripts": {
@@ -132,72 +132,72 @@
   },
   "dookcss/scripting": {
    "cloudflare": {
-    "peak": 122,
-    "recent": 57
+    "peak": 135,
+    "recent": 75
    },
    "hongguo": {
-    "peak": 95,
-    "recent": 49
+    "peak": 118,
+    "recent": 73
    },
    "kuw": {
-    "peak": 47,
-    "recent": 16
+    "peak": 50,
+    "recent": 22
    },
    "posthouse": {
-    "peak": 22,
-    "recent": 7
+    "peak": 23,
+    "recent": 9
    },
    "qinglong": {
-    "peak": 49,
-    "recent": 14
+    "peak": 52,
+    "recent": 19
    },
    "qqmusic": {
-    "peak": 32,
-    "recent": 10
+    "peak": 35,
+    "recent": 23
    }
   },
   "fanbuz/oh-my-scripting": {
    "day-off": {
     "peak": 4,
-    "recent": 35
+    "recent": 56
    },
    "loon-panel-plus": {
-    "peak": 95,
-    "recent": 302
+    "peak": 266,
+    "recent": 499
    },
    "price-gap": {
-    "peak": 53,
-    "recent": 173
+    "peak": 110,
+    "recent": 293
    },
    "script-hub": {
-    "peak": 1161,
-    "recent": 1238
+    "peak": 1589,
+    "recent": 1985
    },
    "wall-gallery": {
-    "peak": 30,
-    "recent": 44
+    "peak": 38,
+    "recent": 56
    }
   },
   "kyleniu0x00/scripting": {
    "little-decision": {
-    "peak": 122,
-    "recent": 38
+    "peak": 138,
+    "recent": 61
    },
    "little-games": {
-    "peak": 127,
-    "recent": 74
+    "peak": 142,
+    "recent": 120
    },
    "moon-bay-gold-game": {
-    "peak": 123,
-    "recent": 41
+    "peak": 138,
+    "recent": 64
    },
    "shift-calendar": {
-    "peak": 30,
-    "recent": 19
+    "peak": 36,
+    "recent": 25
    },
    "weather-calendar-data": {
-    "peak": 305,
-    "recent": 154
+    "peak": 377,
+    "recent": 226
    }
   },
   "maqiaogongmin/scripting": {
@@ -210,12 +210,12 @@
     "recent": 0
    },
    "douban-media": {
-    "peak": 2310,
-    "recent": 35
+    "peak": 2323,
+    "recent": 55
    },
    "nba-glass": {
-    "peak": 1270,
-    "recent": 8
+    "peak": 1271,
+    "recent": 9
    },
    "qingdeng-kaotu": {
     "peak": 18,
@@ -229,86 +229,86 @@
   "mayntya/asmr-one-scripting": {
    "asmr-one": {
     "peak": 9343,
-    "recent": 501
+    "recent": 786
    }
   },
   "sngxpro3/muse-panel-share": {
    "musepanelshare": {
-    "peak": 12,
-    "recent": 0
+    "peak": 13,
+    "recent": 1
    }
   },
   "sngxpro3/sngxgba": {
    "sngxgba": {
-    "peak": 28,
-    "recent": 8
+    "peak": 29,
+    "recent": 9
    }
   },
   "sngxpro3/sngxnes": {
    "sngxnes": {
-    "peak": 412,
-    "recent": 56
+    "peak": 436,
+    "recent": 80
    }
   },
   "staryunlee/scripting": {
    "ai-usage": {
-    "peak": 35,
-    "recent": 24
+    "peak": 66,
+    "recent": 55
    },
    "github-stars": {
     "peak": 15,
     "recent": 7
    },
    "icon-library": {
-    "peak": 22,
-    "recent": 16
+    "peak": 27,
+    "recent": 21
    },
    "itemory": {
-    "peak": 15,
-    "recent": 12
+    "peak": 24,
+    "recent": 21
    }
   },
   "tempoit/testflight-magic": {
    "testflight-remoteloopback": {
     "peak": 21,
-    "recent": 4
+    "recent": 7
    }
   },
   "unmime/scripting-ip-status": {
    "ip-status": {
-    "peak": 103,
-    "recent": 53
+    "peak": 128,
+    "recent": 78
    }
   },
   "worldhellotravel1999-hue/scripting": {
    "overall": {
-    "peak": 15,
-    "recent": 14
+    "peak": 21,
+    "recent": 20
    },
    "report-ip": {
-    "peak": 61,
-    "recent": 47
+    "peak": 73,
+    "recent": 59
    },
    "tg-client": {
-    "peak": 23,
-    "recent": 19
+    "peak": 35,
+    "recent": 31
    },
    "translate": {
-    "peak": 21,
-    "recent": 18
+    "peak": 24,
+    "recent": 21
    },
    "workfree": {
-    "peak": 52,
-    "recent": 40
+    "peak": 91,
+    "recent": 79
    }
   },
   "zpiz/scripting": {
    "family-device-dashboard": {
-    "peak": 37,
-    "recent": 11
+    "peak": 41,
+    "recent": 15
    }
   }
  },
  "since": "2026-12-30",
- "updatedAt": "2026-12-31T19:26:05Z"
+ "updatedAt": "2027-01-01T19:26:10Z"
 }
